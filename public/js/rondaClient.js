@@ -68,13 +68,16 @@ class RondaClient {
     return window.rondaConfig ? window.rondaConfig.getServerUrl() : window.location.origin;
   }
 
-  connectToServer() {
+  async connectToServer() {
     if (this.socket) {
       try { this.socket.disconnect(); } catch (_) {}
       this.socket = null;
     }
 
-    const serverUrl = this.getServerUrl();
+    const serverUrl = (window.rondaConfig && window.rondaConfig.resolveServerUrl)
+      ? await window.rondaConfig.resolveServerUrl()
+      : this.getServerUrl();
+
     const serverInput = document.getElementById('server-url-input');
     if (serverInput && window.rondaConfig) {
       serverInput.value = window.rondaConfig.getCustomServerUrl();
@@ -89,7 +92,7 @@ class RondaClient {
     try {
       this.socket = io(serverUrl, {
         reconnectionAttempts: 5,
-        timeout: 5000,
+        timeout: 6000,
         transports: ['websocket', 'polling']
       });
       this.bindSocketEvents();

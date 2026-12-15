@@ -1,12 +1,12 @@
 /**
- * Moroccan Ronda - Online Server Configuration & Local Player Profile / Arenas
- * Works seamlessly on Web, Local LAN, and inside the Android Capacitor APK.
+ * Moroccan Ronda - Online Server Configuration & Local Player Profile / Arenas (v4.1)
+ * Supports automatic live server discovery via GitHub Pages (server-url.json),
+ * so installed Android APKs never need reinstalling when the backend URL changes!
  */
 
 (function () {
-  // Replace this URL after deploying your server to Render / Railway / Fly.io
-  // so every installed Android APK connects automatically to your live internet server!
-  const DEFAULT_CLOUD_SERVER_URL = '';
+  const DEFAULT_CLOUD_SERVER_URL = 'https://bf9a695c8e6c7e.app.lhr.life';
+  const REMOTE_CONFIG_URL = 'https://mohammed-el-baraka.github.io/ronda/server-url.json';
 
   const ARENAS = [
     { id: 1, key: 'cafe',  nameAr: 'القهوة الشعبية',  nameEn: 'Popular Cafe', minTrophies: 0,    color: '#a8b3c4' },
@@ -15,6 +15,8 @@
     { id: 4, key: 'bahia', nameAr: 'قصر الباهية',     nameEn: 'Bahia Palace', minTrophies: 700,  color: '#dfb05c' },
     { id: 5, key: 'rayes', nameAr: 'الرايس الأسطوري', nameEn: 'Grand Rayes',  minTrophies: 1200, color: '#f59e0b' }
   ];
+
+  let discoveredServerUrl = '';
 
   function getArenaForTrophies(trophies) {
     const t = Math.max(0, Number(trophies) || 0);
@@ -68,24 +70,50 @@
       window.location.protocol === 'file:';
   }
 
-  function getServerUrl() {
-    try {
-      const custom = (localStorage.getItem('ronda_server_url') || '').trim();
-      if (custom) return custom.replace(/\/+$/, '');
-    } catch (_) {}
+  function isStaticHosting() {
+    const host = window.location.hostname || '';
+    return isNativeCapacitorApp() || host.includes('github.io');
+  }
+
+  async function resolveServerUrl() {
+    const custom = getCustomServerUrl();
+    if (custom) return custom;
 
     if (window.RONDA_SERVER_URL) {
       return String(window.RONDA_SERVER_URL).replace(/\/+$/, '');
     }
 
-    const host = window.location.hostname || '';
-    const isGitHubPages = host.includes('github.io');
-
-    if (isNativeCapacitorApp() || isGitHubPages) {
-      return DEFAULT_CLOUD_SERVER_URL;
+    if (!isStaticHosting()) {
+      return window.location.origin;
     }
 
-    // Hosted directly on Node/Express (Render, Railway, localhost, or LAN IP)
+    // Fetch live server pointer JSON (works in Android APK and on GitHub Pages)
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch(`${REMOTE_CONFIG_URL}?t=${Date.now()}`, {
+        signal: controller.signal,
+        cache: 'no-store'
+      });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.serverUrl) {
+          discoveredServerUrl = String(data.serverUrl).trim().replace(/\/+$/, '');
+          return discoveredServerUrl;
+        }
+      }
+    } catch (_) {}
+
+    return DEFAULT_CLOUD_SERVER_URL;
+  }
+
+  function getServerUrl() {
+    const custom = getCustomServerUrl();
+    if (custom) return custom;
+    if (discoveredServerUrl) return discoveredServerUrl;
+    if (window.RONDA_SERVER_URL) return String(window.RONDA_SERVER_URL).replace(/\/+$/, '');
+    if (isStaticHosting()) return DEFAULT_CLOUD_SERVER_URL;
     return window.location.origin;
   }
 
@@ -109,10 +137,12 @@
   window.rondaConfig = {
     ARENAS,
     DEFAULT_CLOUD_SERVER_URL,
+    REMOTE_CONFIG_URL,
     getArenaForTrophies,
     loadProfile,
     saveProfile,
     isNativeCapacitorApp,
+    resolveServerUrl,
     getServerUrl,
     setCustomServerUrl,
     getCustomServerUrl
