@@ -31,19 +31,18 @@ jobs:
           npm install
           npx cap sync android
 
-      - name: Decode Play Store Keystore (optional)
-        if: ${{ secrets.RONDA_KEYSTORE_BASE64 != '' }}
-        run: |
-          echo "${{ secrets.RONDA_KEYSTORE_BASE64 }}" | base64 -d > android/release.keystore
-
       - name: Build Debug APK & Release AAB
         working-directory: android
         env:
-          RONDA_KEYSTORE_PATH: ${{ secrets.RONDA_KEYSTORE_BASE64 != '' && 'release.keystore' || '' }}
+          RONDA_KEYSTORE_BASE64: ${{ secrets.RONDA_KEYSTORE_BASE64 }}
           RONDA_KEYSTORE_PASSWORD: ${{ secrets.RONDA_KEYSTORE_PASSWORD }}
           RONDA_KEY_ALIAS: ${{ secrets.RONDA_KEY_ALIAS }}
           RONDA_KEY_PASSWORD: ${{ secrets.RONDA_KEY_PASSWORD }}
         run: |
+          if [ -n "$RONDA_KEYSTORE_BASE64" ]; then
+            echo "$RONDA_KEYSTORE_BASE64" | base64 -d > release.keystore
+            export RONDA_KEYSTORE_PATH="release.keystore"
+          fi
           chmod +x gradlew
           ./gradlew assembleDebug
           ./gradlew bundleRelease
@@ -62,7 +61,7 @@ jobs:
           name: moroccan-ronda-playstore-aab
           path: moroccan-ronda-playstore.aab
 
-      - name: Publish Latest Downloadable Release (for friends!)
+      - name: Publish Latest Downloadable Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0-latest
