@@ -616,6 +616,7 @@ class RondaGame {
         id: p.id,
         name: p.name,
         avatar: p.avatar,
+        trophies: Number(p.trophies) || 0,
         isBot: p.isBot,
         seat: p.seat,
         team: this.getPlayerTeam(p.seat),

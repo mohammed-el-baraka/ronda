@@ -6,7 +6,12 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node server/index.js",
-    "test": "node test/rondaTest.js"
+    "test": "node test/rondaTest.js",
+    "sync:web": "cp index.html manifest.json public/ && cp index.html manifest.json docs/ && cp css/*.css public/css/ && cp css/*.css docs/css/ && cp js/*.js public/js/ && cp js/*.js docs/js/ && cp images/icon-*.png public/images/ && cp images/icon-*.png docs/images/",
+    "android:sync": "npm run sync:web && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:aab": "npm run android:sync && cd android && ./gradlew bundleRelease"
   },
   "keywords": [
     "ronda",
@@ -19,9 +24,14 @@
   "author": "Mohammed El Baraka",
   "license": "MIT",
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
   }
 }

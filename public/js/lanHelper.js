@@ -1,6 +1,6 @@
 /**
- * Moroccan Ronda - LAN & QR Code Connection Helper
- * Fetches local Wi-Fi / LAN IP addresses and generates instant QR codes for mobile access
+ * Moroccan Ronda - LAN & Online QR Code Connection Helper (v4.0)
+ * Works seamlessly on LAN, Cloud Servers, and inside the Android APK.
  */
 
 class LANHelper {
@@ -8,35 +8,60 @@ class LANHelper {
     this.networkInfo = null;
   }
 
-  async fetchNetworkInfo(roomCode = '') {
+  async fetchNetworkInfo(roomCode = '', baseUrl = '') {
     try {
-      const url = roomCode ? `/api/network-info?room=${roomCode}` : '/api/network-info';
+      const origin = (baseUrl || '').replace(/\/+$/, '');
+      const url = roomCode
+        ? `${origin}/api/network-info?room=${encodeURIComponent(roomCode)}`
+        : `${origin}/api/network-info`;
       const res = await fetch(url);
       if (res.ok) {
         this.networkInfo = await res.json();
+        // If hosted on a public HTTPS cloud URL (e.g. Render/Railway), share the public URL!
+        if (origin && origin.startsWith('https://')) {
+          const shareUrl = roomCode ? `${origin}/?room=${roomCode}` : origin;
+          this.networkInfo.primaryUrl = shareUrl;
+          try {
+            const qrRes = await fetch(`${origin}/api/qr?url=${encodeURIComponent(shareUrl)}`);
+            if (qrRes.ok) {
+              const qrJson = await qrRes.json();
+              if (qrJson.qr) this.networkInfo.qrDataUrl = qrJson.qr;
+            }
+          } catch (_) {}
+        }
         this.updateUI();
+        return;
       }
+      this.setOfflineFallback();
     } catch (e) {
-      console.warn('Could not fetch network info', e);
+      this.setOfflineFallback();
+    }
+  }
+
+  setOfflineFallback() {
+    const lobbyLanDisplay = document.getElementById('lobby-lan-ip');
+    if (lobbyLanDisplay) {
+      lobbyLanDisplay.textContent = 'اضبط السيرفر أو العب فردي';
+    }
+    const ipBadge = document.getElementById('lan-url-display');
+    if (ipBadge) {
+      ipBadge.textContent = window.location.href;
     }
   }
 
   updateUI() {
     if (!this.networkInfo) return;
 
-    // Update QR image
     const qrImg = document.getElementById('lan-qr-image');
     if (qrImg && this.networkInfo.qrDataUrl) {
       qrImg.src = this.networkInfo.qrDataUrl;
     }
 
-    // Update IP text badge
     const ipBadge = document.getElementById('lan-url-display');
     if (ipBadge && this.networkInfo.primaryUrl) {
       ipBadge.textContent = this.networkInfo.primaryUrl;
     }
 
-    // Update lobby quick connection banner
     const lobbyLanDisplay = document.getElementById('lobby-lan-ip');
     if (lobbyLanDisplay && this.networkInfo.primaryUrl) {
       lobbyLanDisplay.textContent = this.networkInfo.primaryUrl;
@@ -44,13 +69,12 @@ class LANHelper {
   }
 
   async copyJoinUrl() {
-    if (!this.networkInfo || !this.networkInfo.primaryUrl) return;
+    const targetUrl = (this.networkInfo && this.networkInfo.primaryUrl) || window.location.href;
     try {
-      await navigator.clipboard.writeText(this.networkInfo.primaryUrl);
-      this.showToast('✅ تم نسخ الرابط! صيفطو لأصحابك دابا');
+      await navigator.clipboard.writeText(targetUrl);
+      this.showToast('تم نسخ الرابط! صيفطو لصحابك دابا');
     } catch (e) {
-      // Fallback
-      prompt('انسخ هذا الرابط لمشاركته مع أصدقائك:', this.networkInfo.primaryUrl);
+      prompt('انسخ هذا الرابط لمشاركته مع أصدقائك:', targetUrl);
     }
   }
 

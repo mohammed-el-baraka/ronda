@@ -1,0 +1,14 @@
+{
+  "appId": "com.moroccanronda.app",
+  "appName": "الروندا المغربية",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#0b0e13",
+    "allowMixedContent": true
+  }
+}

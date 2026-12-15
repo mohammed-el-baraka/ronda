@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">الروندا المغربية</string>
+    <string name="title_activity_main">الروندا المغربية</string>
+    <string name="package_name">com.moroccanronda.app</string>
+    <string name="custom_url_scheme">com.moroccanronda.app</string>
+</resources>

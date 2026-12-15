@@ -35,6 +35,10 @@ class RoomManager {
       hostSocketId: hostPlayer.socketId,
       targetScore: targetScore,
       mode: mode,
+      isOnlineMatch: !!options.isOnlineMatch,
+      turnDeadline: null,
+      turnDurationMs: options.turnDurationMs || 20000,
+      rewardsRecorded: false,
       status: 'LOBBY',
       seats: [
         {
@@ -47,6 +51,7 @@ class RoomManager {
             socketId: hostPlayer.socketId,
             name: hostPlayer.name || 'الرايس (Host)',
             avatar: hostPlayer.avatar || 'tarboosh',
+            trophies: Number(hostPlayer.trophies) || 0,
             isBot: false,
             isHost: true,
             connected: true
@@ -84,6 +89,70 @@ class RoomManager {
     return room;
   }
 
+  /**
+   * Creates an Online Ranked Match room from 1 to 4 matched human players
+   * and fills any remaining seats with trophy-matched Moroccan AI bots.
+   */
+  createMatchmadeRoom(humanPlayers, options = {}) {
+    if (!humanPlayers || humanPlayers.length === 0) return null;
+
+    const first = humanPlayers[0];
+    const room = this.createRoom({
+      socketId: first.socketId,
+      id: first.playerId || first.socketId,
+      name: first.name,
+      avatar: first.avatar,
+      trophies: first.trophies || 0
+    }, {
+      targetScore: options.targetScore || 41,
+      mode: '2v2',
+      isOnlineMatch: true,
+      turnDurationMs: 20000
+    });
+
+    // Seat remaining humans across seats 1, 2, 3
+    for (let i = 1; i < Math.min(4, humanPlayers.length); i++) {
+      const hp = humanPlayers[i];
+      room.seats[i].player = {
+        id: hp.playerId || hp.socketId,
+        socketId: hp.socketId,
+        name: hp.name,
+        avatar: hp.avatar,
+        trophies: Number(hp.trophies) || 0,
+        isBot: false,
+        isHost: false,
+        connected: true
+      };
+      this.socketToRoom.set(hp.socketId, room.code);
+    }
+
+    // Fill remaining seats with bots whose trophies match the table average
+    const avgTrophies = Math.round(
+      humanPlayers.reduce((sum, p) => sum + (Number(p.trophies) || 0), 0) / humanPlayers.length
+    );
+    const existingNames = room.seats.filter(s => s.player).map(s => s.player.name);
+
+    room.seats.forEach(slot => {
+      if (!slot.player) {
+        const botProfile = RondaBotAI.getRandomBotProfile(existingNames);
+        existingNames.push(botProfile.name);
+        const jitter = Math.floor(Math.random() * 50) - 25;
+        slot.player = {
+          id: `bot_${slot.seat}_${Date.now()}`,
+          socketId: `bot_${slot.seat}`,
+          name: botProfile.name,
+          avatar: botProfile.avatar,
+          trophies: Math.max(0, avgTrophies + jitter),
+          isBot: true,
+          isHost: false,
+          connected: true
+        };
+      }
+    });
+
+    return room;
+  }
+
   getRoom(code) {
     if (!code) return null;
     return this.rooms.get(code.toUpperCase()) || null;
@@ -115,6 +184,7 @@ class RoomManager {
         socketId: socketId,
         name: player.name || `لاعب ${emptySeat.seat + 1}`,
         avatar: player.avatar || 'fez',
+        trophies: Number(player.trophies) || 0,
         isBot: false,
         isHost: false,
         connected: true
@@ -243,6 +313,7 @@ class RoomManager {
       id: s.player.id,
       name: s.player.name,
       avatar: s.player.avatar,
+      trophies: Number(s.player.trophies) || 0,
       isBot: s.player.isBot,
       seat: s.seat,
       team: s.seat % 2,
@@ -261,6 +332,7 @@ class RoomManager {
 
     room.game = game;
     room.status = 'PLAYING';
+    room.rewardsRecorded = false;
 
     return { success: true, room, game };
   }
@@ -312,6 +384,9 @@ class RoomManager {
       status: room.status,
       targetScore: room.targetScore,
       mode: room.mode,
+      isOnlineMatch: !!room.isOnlineMatch,
+      turnDeadline: room.turnDeadline || null,
+      turnDurationMs: room.turnDurationMs || 20000,
       seats: room.seats.map(s => ({
         seat: s.seat,
         team: s.team,
@@ -321,6 +396,7 @@ class RoomManager {
           id: s.player.id,
           name: s.player.name,
           avatar: s.player.avatar,
+          trophies: Number(s.player.trophies) || 0,
           isBot: s.player.isBot,
           isHost: s.player.isHost,
           connected: s.player.connected

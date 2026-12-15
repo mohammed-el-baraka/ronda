@@ -4,226 +4,551 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>الروندا المغربية — Moroccan Ronda</title>
-  <meta name="description" content="لعبة الروندا المغربية الأصلية بالعواد والحجرات لـ 4 لاعبين عبر الشبكة المحلية">
-  <meta name="theme-color" content="#8b5cf6">
-  <link rel="stylesheet" href="css/style.css?v=2.2.0">
-  <link rel="stylesheet" href="css/cards.css?v=2.2.0">
+  <meta name="description" content="لعبة الروندا المغربية الأصلية أونلاين ضد لاعبين عشوائيين أو مع صحابك بالعواد والحجرات">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="images/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=4.0.0">
+  <link rel="stylesheet" href="css/cards.css?v=4.0.0">
 </head>
 <body>
   <div id="app">
 
-    <!-- TOP BAR -->
+    <!-- TOP NAVIGATION BAR -->
     <header class="topbar">
       <div class="topbar-brand">
-        <div class="brand-mark">R</div>
-        <span class="brand-text">الروندا المغربية</span>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-text">الروندا المغربية</span>
+          <span class="brand-sub">MOROCCAN RONDA</span>
+        </div>
       </div>
-      <div class="topbar-actions">
-        <button id="btn-open-rules" class="pill"><i class="pill-icon">i</i> القواعد</button>
-        <button id="btn-open-qr" class="pill"><i class="pill-icon">#</i> الشبكة</button>
-        <button id="btn-toggle-audio" class="pill active"><i class="pill-icon">♪</i> صوت</button>
-        <button id="btn-toggle-chat" class="pill"><i class="pill-icon">…</i></button>
-        <button id="btn-quit-game" class="pill pill-danger" style="display:none;">خروج</button>
-      </div>
+
+      <nav class="topbar-actions" aria-label="إعدادات اللعبة">
+        <button id="btn-open-leaderboard" class="nav-btn nav-btn-trophy" type="button" title="الترتيب والكؤوس">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          <span id="topbar-trophies" class="trophy-num">0</span>
+        </button>
+
+        <button id="btn-open-server" class="nav-btn" type="button" title="السيرفر والشبكة">
+          <span id="online-status-dot" class="status-dot offline"></span>
+          <span id="topbar-online-count" class="nav-label">أوفلاين</span>
+        </button>
+
+        <button id="btn-open-rules" class="nav-btn" type="button" title="القواعد">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span class="nav-label">القواعد</span>
+        </button>
+
+        <button id="btn-toggle-audio" class="nav-btn active" type="button" title="الصوت">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span class="nav-label">صوت</span>
+        </button>
+
+        <button id="btn-toggle-chat" class="nav-btn" type="button" title="الدردشة">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="nav-label">الدردشة</span>
+        </button>
+
+        <button id="btn-quit-game" class="nav-btn nav-btn-danger" type="button" style="display:none;" title="خروج">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="nav-label">خروج</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- 1. LOBBY -->
+    <!-- 1. HOME / LOBBY VIEW -->
     <main id="lobby-view" class="lobby">
-      <div class="lobby-title">
-        <h1>الروندا المغربية</h1>
-        <p>العب مع صحابك ف نفس الواي فاي بربعة بيكم -- العواد والحجرات والدفوعات</p>
-      </div>
+      <!-- Hero -->
+      <section class="lobby-hero">
+        <div class="hero-cards-fan" aria-hidden="true">
+          <img src="images/cards/espadas_1.png" alt="" class="hero-card hc-1">
+          <img src="images/cards/oros_12.png" alt="" class="hero-card hc-2">
+          <img src="images/cards/copas_7.png" alt="" class="hero-card hc-3">
+        </div>
+        <div class="hero-copy">
+          <span class="hero-kicker">أونلاين عالمي · ساحات الكؤوس · 41 نقطة</span>
+          <h1>طابلة الروندا المغربية</h1>
+          <p>واجه لاعبين عشوائيين عبر الأنترنت، اجمع الكؤوس وطلع ف الساحات المغربية، أو العب مع صحابك.</p>
+        </div>
+      </section>
 
-      <div class="lobby-grid">
-        <!-- Solo -->
-        <div class="lobby-panel">
-          <h2>لعب فردي سريع</h2>
-          <p style="font-size:13px;color:var(--muted);line-height:1.6;">
-            العب دابا ضد 3 بوتات حريفية بلا ما تسنى حد. نظام العواد والحجرات كامل.
-          </p>
-          <button id="btn-start-solo" class="btn-primary btn-amber" style="margin-top:auto;">ابدأ اللعب الفردي</button>
+      <!-- Unified Player Profile + Arena Strip -->
+      <section class="profile-strip" aria-label="ملف اللاعب">
+        <div class="profile-field">
+          <label for="player-name-input" class="field-label">اسم اللاعب</label>
+          <input type="text" id="player-name-input" class="input-field" value="الرايس" maxlength="16" placeholder="اكتب سميتك...">
         </div>
 
-        <!-- Create -->
-        <div class="lobby-panel">
-          <h2>إنشاء طابلة جماعية</h2>
-          <div>
-            <span class="panel-label">اسم اللاعب</span>
-            <input type="text" id="player-name-input" class="input-field" value="الرايس" maxlength="16" placeholder="سميتك...">
+        <div class="profile-avatars">
+          <span class="field-label">الرمز</span>
+          <div class="avatar-row" role="radiogroup" aria-label="اختيار الرمز">
+            <button type="button" class="av-pick selected" data-avatar="tarboosh" title="الرايس" aria-label="الرايس">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 18h18M5 18l2-10 5 4 5-4 2 10"/></svg>
+            </button>
+            <button type="button" class="av-pick" data-avatar="fez" title="النجمة" aria-label="النجمة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l2.6 6.4L21 9.3l-5 4.4 1.5 6.5L12 16.8l-5.5 3.4L8 13.7 3 9.3l6.4-.9L12 2z"/></svg>
+            </button>
+            <button type="button" class="av-pick" data-avatar="djellaba" title="الدرع" aria-label="الدرع">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>
+            </button>
+            <button type="button" class="av-pick" data-avatar="tea" title="أتاي" aria-label="أتاي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3"/></svg>
+            </button>
+            <button type="button" class="av-pick" data-avatar="sheikh" title="الشيخ" aria-label="الشيخ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/></svg>
+            </button>
+            <button type="button" class="av-pick" data-avatar="mustache" title="الهلال" aria-label="الهلال">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+            </button>
           </div>
-          <div>
-            <span class="panel-label">الصورة الرمزية</span>
-            <div class="avatar-row">
-              <div class="av-pick selected" data-avatar="tarboosh">T</div>
-              <div class="av-pick" data-avatar="fez">M</div>
-              <div class="av-pick" data-avatar="djellaba">D</div>
-              <div class="av-pick" data-avatar="tea">A</div>
-              <div class="av-pick" data-avatar="sheikh">S</div>
-              <div class="av-pick" data-avatar="mustache">H</div>
-            </div>
-          </div>
-          <button id="btn-create-room" class="btn-primary">إنشاء غرفة</button>
         </div>
 
-        <!-- Join -->
-        <div class="lobby-panel lobby-wide">
-          <h2>الدخول لطابلة كاينا</h2>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
-            <div style="flex:1;min-width:200px;">
-              <span class="panel-label">رمز الغرفة</span>
-              <input type="text" id="join-room-code" class="input-field mono" placeholder="ABCD" maxlength="6">
-            </div>
-            <button id="btn-join-room" class="btn-primary" style="height:46px;padding:0 28px;">انضمام</button>
+        <button type="button" id="btn-profile-arena" class="arena-mini-card" title="عرض الساحات والترتيب">
+          <div class="arena-mini-top">
+            <span id="profile-arena-name" class="arena-mini-name">القهوة الشعبية</span>
+            <span id="profile-trophies-badge" class="arena-mini-trophies">0 كأس</span>
           </div>
+          <div class="arena-progress-track">
+            <div id="profile-arena-bar" class="arena-progress-fill" style="width:0%"></div>
+          </div>
+          <div class="arena-mini-sub">
+            <span id="profile-stats-text">0 انتصار</span>
+            <span id="profile-streak-badge" class="streak-pill" style="display:none;">سلسلة 0</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- FEATURED: Online Ranked Quick Match (Clash Royale style) -->
+      <section class="online-banner" aria-label="اللعب أونلاين عشوائي">
+        <div class="online-banner-info">
+          <div class="online-banner-badges">
+            <span class="mode-badge badge-emerald">
+              <span class="pulse-dot"></span>
+              أونلاين · لاعبين عشوائيين
+            </span>
+            <span id="banner-online-pill" class="online-count-chip">جاري الاتصال...</span>
+          </div>
+          <h2>ماتش سريع أونلاين (Quick Match)</h2>
+          <p>تحدّى لاعبين عشوائيين في ماتش 2 ضد 2 بمؤقت 20 ثانية — اربح <strong>+30 كأس</strong> وارتقِ في الساحات المغربية والترتيب العالمي.</p>
+        </div>
+
+        <div class="online-banner-cta">
+          <button id="btn-quick-match" class="btn-primary btn-gold btn-lg" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polygon points="10 8 16 12 10 16 10 8"/>
+            </svg>
+            <span>ابحث عن ماتش أونلاين</span>
+          </button>
+          <button id="btn-open-leaderboard-inline" class="btn-secondary btn-sm" type="button">
+            <span>الترتيب العالمي والساحات</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Two Secondary Balanced Mode Cards -->
+      <section class="lobby-grid" aria-label="أوضاع أخرى">
+        <!-- Card 1: Solo Offline Mode -->
+        <article class="mode-card mode-solo">
+          <div class="mode-card-head">
+            <span class="mode-badge badge-gold">أوفلاين · بدون أنترنت</span>
+            <h2>لعب فردي ضد البوتات</h2>
+            <p>تدرّب في أي وقت بلا أنترنت ضد 3 بوتات حريفية بقوانين الروندا الكاملة (4-3-3، الروندا والترينغا، والقاعة بالشيخ).</p>
+          </div>
+
+          <button id="btn-start-solo" class="btn-secondary btn-full" type="button">
+            <span>ابدأ اللعب الفردي</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </article>
+
+        <!-- Card 2: Private Room (Online OR LAN Wi-Fi) -->
+        <article class="mode-card mode-lan">
+          <div class="mode-card-head">
+            <span class="mode-badge badge-blue">أونلاين أو واي فاي · مع صحابك</span>
+            <h2>طابلة خاصة برمز</h2>
+          </div>
+
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" class="seg-tab active" data-mp-tab="create" role="tab" aria-selected="true">إنشاء طابلة</button>
+            <button type="button" class="seg-tab" data-mp-tab="join" role="tab" aria-selected="false">دخول برمز</button>
+          </div>
+
+          <div id="mp-panel-create" class="mp-tab-panel active">
+            <p class="mp-desc">افتح طابلة خاصة وشارك رمز الغرفة أو رابط QR مع أصدقائك عبر الأنترنت أو نفس الواي فاي.</p>
+            <button id="btn-create-room" class="btn-primary btn-blue" type="button">
+              <span>إنشاء طابلة خاصة</span>
+            </button>
+          </div>
+
+          <div id="mp-panel-join" class="mp-tab-panel">
+            <label for="join-room-code" class="field-label">رمز الغرفة (4 حروف)</label>
+            <div class="join-row">
+              <input type="text" id="join-room-code" class="input-field mono" placeholder="ABCD" maxlength="6" autocomplete="off">
+              <button id="btn-join-room" class="btn-primary btn-blue" type="button">انضمام</button>
+            </div>
+          </div>
+
           <div class="lan-strip">
-            <span>رابط الشبكة: <b id="lobby-lan-ip">جاري الكشف...</b></span>
+            <div class="lan-strip-info">
+              <span class="lan-dot"></span>
+              <span class="lan-label">الرابط:</span>
+              <b id="lobby-lan-ip">جاري الكشف...</b>
+            </div>
+            <button type="button" id="btn-open-qr" class="lan-qr-link">عرض QR</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Clean Rules Quick Strip -->
+      <footer class="lobby-footer">
+        <div class="quick-fact">
+          <strong>تفريقة 4·3·3</strong>
+          <span>40 ورقة كاملة</span>
+        </div>
+        <span class="fact-sep" aria-hidden="true"></span>
+        <div class="quick-fact">
+          <strong>5 حجرات = عود</strong>
+          <span>حساب تقليدي</span>
+        </div>
+        <span class="fact-sep" aria-hidden="true"></span>
+        <div class="quick-fact">
+          <strong>5 ساحات مغربية</strong>
+          <span>نظام الكؤوس والترتيب</span>
+        </div>
+        <a id="btn-download-apk" class="apk-download-pill" href="https://github.com/mohammed-el-baraka/ronda/releases/latest/download/moroccan-ronda.apk" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>تحميل تطبيق Android (APK)</span>
+        </a>
+      </footer>
+    </main>
+
+    <!-- 2. ROOM WAITING LOBBY VIEW -->
+    <main id="room-lobby-view" class="room-lobby" style="display:none;">
+      <div class="room-card">
+        <div class="room-header">
+          <div class="room-code-block">
+            <span class="field-label">رمز الطابلة</span>
+            <div class="room-code-row">
+              <span id="lobby-room-code" class="code-pill">----</span>
+              <button id="btn-copy-link" class="nav-btn" type="button">نسخ الرابط</button>
+              <button type="button" class="nav-btn" onclick="window.rondaClient && window.rondaClient.openQRModal()">QR</button>
+            </div>
+          </div>
+          <div class="room-header-actions">
+            <button id="btn-fill-bots" class="btn-secondary" type="button">تعمير بالبوتات</button>
+            <button id="btn-start-game" class="btn-primary btn-gold" type="button">بدء اللعبة</button>
           </div>
         </div>
+
+        <div class="teams-legend">
+          <span class="legend-chip legend-gold">فرقة 1 (الذهبي) — جنوب وشمال</span>
+          <span class="legend-chip legend-blue">فرقة 2 (الأزرق) — شرق وغرب</span>
+        </div>
+
+        <div class="seats-grid" id="lobby-seats-container"></div>
       </div>
     </main>
 
-    <!-- 2. ROOM LOBBY -->
-    <main id="room-lobby-view" class="room-lobby" style="display:none;">
-      <div class="room-header">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:13px;color:var(--muted);">رمز الطابلة:</span>
-          <span id="lobby-room-code" class="code-pill">----</span>
-          <button id="btn-copy-link" class="pill">نسخ الرابط</button>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button id="btn-fill-bots" class="pill">تعمير بالبوتات</button>
-          <button id="btn-start-game" class="btn-primary">بدء اللعبة</button>
-        </div>
-      </div>
-      <div class="seats-grid" id="lobby-seats-container"></div>
-    </main>
-
-    <!-- 3. GAME SCREEN -->
+    <!-- 3. GAME TABLE VIEW -->
     <main id="game-view" class="game-screen" style="display:none;">
       <!-- Score HUD -->
       <div class="score-bar">
-        <div id="team0-score-tray" class="score-pod t-violet"></div>
+        <div id="team0-score-tray" class="score-pod t-gold"></div>
         <div class="info-center">
-          <span id="dfo3-badge-display" class="info-badge">الدفوع 1 — 4 عواد = 20</span>
+          <span id="dfo3-badge-display" class="info-badge">الدفوع 1 · الهدف 20</span>
           <span id="deal-round-display" class="info-sub">التفريقة 1/3</span>
         </div>
-        <div id="team1-score-tray" class="score-pod t-amber"></div>
+        <div id="team1-score-tray" class="score-pod t-blue"></div>
       </div>
 
       <!-- Felt Arena -->
       <div class="arena">
+        <div class="arena-watermark" aria-hidden="true"></div>
+
         <div id="seat-north" class="seat-n"></div>
         <div id="seat-west" class="seat-w"></div>
 
         <div class="center-zone">
           <div id="table-cards-grid" class="table-cards"></div>
-          <div class="deck-stack">
-            <div class="ronda-card card-back" style="width:48px;height:74px;">
-              <img src="images/cards/card_back.png" class="ronda-card-img" alt="Deck">
+
+          <div class="deck-stack" title="الأوراق المتبقية">
+            <div class="deck-pile-visual">
+              <div class="ronda-card card-back deck-card-layer">
+                <img src="images/cards/card_back.png" class="ronda-card-img" alt="Deck">
+              </div>
             </div>
-            <span id="table-deck-count" class="deck-count">24</span>
+            <span id="table-deck-count" class="deck-count">24 ورقة</span>
           </div>
-          <div id="announcement-banner" class="announce">
+
+          <div id="announcement-banner" class="announce" role="status" aria-live="polite">
             <div id="announcement-title" class="announce-title"></div>
             <div id="announcement-subtitle" class="announce-sub"></div>
           </div>
+
           <div id="flying-cards-container"></div>
         </div>
 
         <div id="seat-east" class="seat-e"></div>
+
         <div id="seat-south" class="seat-s">
-          <div class="player-tag-container"></div>
+          <div class="south-meta">
+            <div class="player-tag-container"></div>
+            <span id="turn-hint-pill" class="turn-hint" style="display:none;">دورك — اختار ورقة</span>
+          </div>
           <div id="my-hand-container" class="my-hand"></div>
+        </div>
+
+        <!-- Floating Emote Controls (Clash Royale-style quick reactions) -->
+        <div class="emote-dock">
+          <div id="emote-tray" class="emote-tray">
+            <button type="button" class="emote-chip" data-emote="ronda" data-text="روندا!">روندا!</button>
+            <button type="button" class="emote-chip" data-emote="khlis" data-text="خلاص!">خلاص!</button>
+            <button type="button" class="emote-chip" data-emote="tea" data-text="براد أتاي!">أتاي!</button>
+            <button type="button" class="emote-chip" data-emote="nice" data-text="لعب واعر!">واعر!</button>
+            <button type="button" class="emote-chip" data-emote="gg" data-text="لعب نقي GG">GG</button>
+            <button type="button" class="emote-chip" data-emote="haha" data-text="هاهاها!">هاها!</button>
+          </div>
+          <button type="button" id="btn-emote-toggle" class="emote-fab" title="تفاعلات سريعة" aria-label="تفاعلات سريعة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+              <line x1="9" y1="9" x2="9.01" y2="9"/>
+              <line x1="15" y1="9" x2="15.01" y2="9"/>
+            </svg>
+          </button>
         </div>
       </div>
     </main>
 
-    <!-- CHAT DRAWER -->
-    <div id="chat-drawer" class="chat-drawer">
-      <div class="chat-header">
-        <span>الدردشة</span>
-        <button onclick="document.getElementById('chat-drawer').classList.remove('open')" style="background:none;border:none;color:var(--white);cursor:pointer;font-size:16px;">x</button>
-      </div>
-      <div id="chat-messages-box" class="chat-messages"></div>
-      <div class="chat-quick-darija">
-        <button class="btn-darija-chip" data-text="روندا!">روندا!</button>
-        <button class="btn-darija-chip" data-text="خلاص!">خلاص!</button>
-        <button class="btn-darija-chip" data-text="القاعة بالشيخ!">القاعة بالشيخ!</button>
-        <button class="btn-darija-chip" data-text="باستا!">باستا!</button>
-      </div>
-      <div style="display:flex;padding:8px;gap:6px;">
-        <input type="text" id="chat-input-field" class="input-field" placeholder="اكتب ميساج..." style="font-size:13px;padding:8px 12px;flex:1;">
-        <button id="btn-send-chat" class="btn-primary" style="padding:6px 14px;font-size:13px;">صيفط</button>
+    <!-- MATCHMAKING RADAR MODAL -->
+    <div id="matchmaking-modal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="modal-box modal-sm text-center">
+        <div class="radar-wrap" aria-hidden="true">
+          <div class="radar-ring r1"></div>
+          <div class="radar-ring r2"></div>
+          <div class="radar-core">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="mm-title">جاري البحث عن لاعبين...</h2>
+        <p id="mm-arena-subtitle" class="mm-subtitle">الساحة: القهوة الشعبية</p>
+
+        <div class="mm-slots" id="mm-slots-row">
+          <div class="mm-slot filled">1</div>
+          <div class="mm-slot">2</div>
+          <div class="mm-slot">3</div>
+          <div class="mm-slot">4</div>
+        </div>
+
+        <div class="mm-meta">
+          <span id="mm-players-text">1 / 4 لاعبين جاهزين</span>
+          <span class="mm-dot">·</span>
+          <span id="mm-timer-text">00:00</span>
+        </div>
+
+        <div class="mm-actions">
+          <button id="btn-mm-fill-bots" class="btn-primary btn-gold btn-full" type="button">
+            لعب دابا (تعمير بالبوتات)
+          </button>
+          <button id="btn-mm-cancel" class="btn-secondary btn-full" type="button">
+            إلغاء البحث
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- RULES MODAL -->
-    <div id="rules-modal" class="modal-bg">
-      <div class="modal-box">
-        <button class="modal-close" onclick="document.getElementById('rules-modal').classList.remove('open')">x</button>
-        <h2 id="rules-modal-title" style="color:var(--violet);margin-bottom:8px;">قواعد الروندا المغربية</h2>
+    <!-- LEADERBOARD & TROPHY ROAD MODAL -->
+    <div id="leaderboard-modal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="modal-box modal-lg">
+        <div class="modal-head">
+          <h2>الترتيب العالمي والساحات</h2>
+          <button type="button" class="modal-close" onclick="document.getElementById('leaderboard-modal').classList.remove('open')" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
         <div class="rules-tabs">
-          <button class="rules-tab active" data-lang="ar">الدارجة</button>
-          <button class="rules-tab" data-lang="fr">Francais</button>
-          <button class="rules-tab" data-lang="en">English</button>
+          <button type="button" class="lb-tab active" data-lb-tab="ranking">الترتيب العالمي</button>
+          <button type="button" class="lb-tab" data-lb-tab="arenas">طريق الساحات (5)</button>
+        </div>
+
+        <div id="lb-panel-ranking" class="lb-panel active">
+          <div id="leaderboard-list" class="leaderboard-list">
+            <div class="lb-empty">جاري تحميل الترتيب...</div>
+          </div>
+        </div>
+
+        <div id="lb-panel-arenas" class="lb-panel">
+          <div id="arenas-roadmap" class="arenas-roadmap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVER & ONLINE CONNECTION SETTINGS MODAL -->
+    <div id="server-modal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="modal-box modal-sm">
+        <div class="modal-head">
+          <h2>إعدادات السيرفر أونلاين</h2>
+          <button type="button" class="modal-close" onclick="document.getElementById('server-modal').classList.remove('open')" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="server-status-box">
+          <div class="server-status-row">
+            <span class="field-label" style="margin:0;">حالة الاتصال:</span>
+            <strong id="server-conn-status" class="status-text">جاري الفحص...</strong>
+          </div>
+          <div class="server-status-row">
+            <span class="field-label" style="margin:0;">اللاعبين أونلاين:</span>
+            <strong id="server-online-num">0</strong>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="server-url-input" class="field-label">رابط سيرفر اللعبة (للتطبيق APK أو السيرفر السحابي)</label>
+          <input type="url" id="server-url-input" class="input-field" dir="ltr" placeholder="https://your-ronda-server.onrender.com">
+          <p class="field-hint">اتركه فارغاً لاستخدام السيرفر الافتراضي تلقائياً.</p>
+        </div>
+
+        <div class="modal-actions-row" style="margin-top:14px;">
+          <button id="btn-save-server" class="btn-primary btn-gold" type="button">حفظ واتصال</button>
+          <button id="btn-reset-server" class="btn-secondary" type="button">افتراضي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT DRAWER -->
+    <aside id="chat-drawer" class="chat-drawer" aria-label="الدردشة">
+      <div class="chat-header">
+        <span>الدردشة السريعة</span>
+        <button type="button" class="icon-close-btn" onclick="document.getElementById('chat-drawer').classList.remove('open')" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="chat-messages-box" class="chat-messages"></div>
+      <div class="chat-quick-darija">
+        <button type="button" class="btn-darija-chip" data-text="روندا!">روندا!</button>
+        <button type="button" class="btn-darija-chip" data-text="خلاص!">خلاص!</button>
+        <button type="button" class="btn-darija-chip" data-text="القاعة بالشيخ!">القاعة بالشيخ!</button>
+        <button type="button" class="btn-darija-chip" data-text="باستا!">باستا!</button>
+        <button type="button" class="btn-darija-chip" data-text="براد أتاي!" data-reaction="tea">أتاي!</button>
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" id="chat-input-field" class="input-field" placeholder="اكتب ميساج...">
+        <button id="btn-send-chat" class="btn-primary btn-gold btn-sm" type="button">صيفط</button>
+      </div>
+    </aside>
+
+    <!-- RULES MODAL -->
+    <div id="rules-modal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+      <div class="modal-box modal-lg">
+        <div class="modal-head">
+          <h2 id="rules-modal-title">قواعد الروندا المغربية</h2>
+          <button type="button" class="modal-close" onclick="document.getElementById('rules-modal').classList.remove('open')" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="rules-tabs">
+          <button type="button" class="rules-tab active" data-lang="ar">الدارجة</button>
+          <button type="button" class="rules-tab" data-lang="fr">Français</button>
+          <button type="button" class="rules-tab" data-lang="en">English</button>
         </div>
         <div id="rules-content-body" class="rules-body"></div>
       </div>
     </div>
 
-    <!-- QUIT CONFIRMATION -->
-    <div id="quit-confirm-modal" class="modal-bg">
-      <div class="modal-box" style="max-width:380px;text-align:center;">
-        <h2 style="color:var(--red);margin-bottom:12px;">مغادرة الطابلة</h2>
-        <p style="color:var(--muted);font-size:14px;margin-bottom:18px;">واش متأكد باغي تخرج وترجع للرئيسية؟</p>
-        <div style="display:flex;gap:8px;">
-          <button id="btn-cancel-quit" class="btn-secondary" style="flex:1;">إلغاء</button>
-          <button id="btn-confirm-quit" class="btn-primary" style="flex:1;background:var(--red);box-shadow:none;">نعم، خروج</button>
+    <!-- QUIT CONFIRMATION MODAL -->
+    <div id="quit-confirm-modal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="modal-box modal-sm text-center">
+        <h2 class="modal-title-danger">مغادرة الطابلة</h2>
+        <p class="modal-subtitle">واش متأكد باغي تخرج وترجع للرئيسية؟</p>
+        <div class="modal-actions-row">
+          <button id="btn-cancel-quit" class="btn-secondary" type="button">إلغاء</button>
+          <button id="btn-confirm-quit" class="btn-primary btn-danger" type="button">نعم، خروج</button>
         </div>
       </div>
     </div>
 
     <!-- QR MODAL -->
-    <div id="qr-modal" class="modal-bg">
-      <div class="modal-box" style="max-width:420px;">
-        <button class="modal-close" onclick="document.getElementById('qr-modal').classList.remove('open')">x</button>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
-          <h2 style="color:var(--violet);">دخول صحابك من التيليفون</h2>
-          <p style="color:var(--muted);font-size:13px;text-align:center;">
-            صحابك لي معاك ف نفس الواي فاي يسكانياو هاد الكود بكاميرا التيليفون ويدخلو نيشان
-          </p>
-          <img id="lan-qr-image" class="qr-code-img" alt="QR Code">
+    <div id="qr-modal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="modal-box modal-sm text-center">
+        <div class="modal-head">
+          <h2>دخول صحابك من الهاتف</h2>
+          <button type="button" class="modal-close" onclick="document.getElementById('qr-modal').classList.remove('open')" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="qr-stack">
+          <p class="modal-subtitle">صحابك يسكانياو الكود بكاميرا الهاتف ويدخلو نيشان للطابلة.</p>
+          <div class="qr-frame">
+            <img id="lan-qr-image" class="qr-code-img" alt="QR Code">
+          </div>
           <div id="lan-url-display" class="lan-ip-box">http://...</div>
-          <button class="pill" onclick="window.lanHelper && window.lanHelper.copyJoinUrl()" style="width:100%;justify-content:center;">نسخ الرابط</button>
+          <button type="button" class="btn-secondary btn-full" onclick="window.lanHelper && window.lanHelper.copyJoinUrl()">نسخ رابط الطابلة</button>
         </div>
       </div>
     </div>
 
     <!-- HAND SUMMARY MODAL -->
-    <div id="hand-summary-modal" class="modal-bg">
-      <div class="modal-box" style="max-width:480px;">
-        <div id="hand-summary-content"></div>
-        <button id="btn-next-hand" class="btn-primary" style="width:100%;margin-top:10px;">التفريقة الموالية</button>
+    <div id="hand-summary-modal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="modal-box modal-md">
+        <div id="hand-summary-content" class="hand-summary-content"></div>
+        <button id="btn-next-hand" class="btn-primary btn-gold btn-full" type="button" style="margin-top:16px;">التفريقة الموالية</button>
       </div>
     </div>
 
     <!-- VICTORY MODAL -->
-    <div id="victory-modal" class="modal-bg">
-      <div class="modal-box" style="max-width:460px;">
+    <div id="victory-modal" class="modal-bg" role="dialog" aria-modal="true">
+      <div class="modal-box modal-md text-center">
         <div id="victory-modal-content"></div>
-        <button id="btn-restart-match" class="btn-primary" style="width:100%;margin-top:12px;">ماتش جديد</button>
+        <div class="modal-actions-row" style="margin-top:16px;">
+          <button id="btn-restart-match" class="btn-primary btn-gold" type="button">ماتش جديد</button>
+          <button id="btn-victory-home" class="btn-secondary" type="button">الرئيسية</button>
+        </div>
       </div>
     </div>
 
     <!-- TOAST -->
-    <div id="toast-notification" class="toast"></div>
+    <div id="toast-notification" class="toast" role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-  <script src="js/audio.js?v=2.2.0"></script>
-  <script src="js/rulesModal.js?v=2.2.0"></script>
-  <script src="js/lanHelper.js?v=2.2.0"></script>
-  <script src="js/soloGame.js?v=2.2.0"></script>
-  <script src="js/rondaClient.js?v=2.2.0"></script>
+  <script src="js/onlineConfig.js?v=4.0.0"></script>
+  <script src="js/audio.js?v=4.0.0"></script>
+  <script src="js/rulesModal.js?v=4.0.0"></script>
+  <script src="js/lanHelper.js?v=4.0.0"></script>
+  <script src="js/soloGame.js?v=4.0.0"></script>
+  <script src="js/rondaClient.js?v=4.0.0"></script>
 </body>
 </html>

@@ -1,11 +1,10 @@
 /**
- * Moroccan Ronda - Solo Offline Game Engine
- * Features automatic declarations before play starts, ultra-slow cinematic animations,
- * deliberate Tafri9a dealing (4.8s), slow UNO card glides (1.4s), and calm relaxed bot pacing.
+ * Moroccan Ronda - Solo Offline Game Engine (v3.0)
+ * Automatic declarations, 4-3-3 Tafri9a dealing, capture preview, and relaxed bot pacing.
  */
 
 class SoloRondaGame {
-  constructor(client) {
+  constructor(client, options = {}) {
     this.client = client;
     this.audio = window.rondaAudio;
     this.active = false;
@@ -16,7 +15,7 @@ class SoloRondaGame {
     this.deck = [];
     this.table = [];
     this.hands = [[], [], [], []];
-    this.scores = [0, 0]; // Team 0 (South 0 / North 2) vs Team 1 (East 1 / West 3)
+    this.scores = [0, 0];
     this.currentDfo3 = 1;
     this.handNumber = 0;
     this.dealerIndex = 0;
@@ -29,11 +28,14 @@ class SoloRondaGame {
     this.collectedCards = [[], []];
     this.isMatchOver = false;
 
+    const myName = options.playerName ? `${options.playerName} (أنت)` : 'الرايس (أنت)';
+    const myAvatar = options.playerAvatar || 'tarboosh';
+
     this.botNames = [
-      { name: 'الرايس (أنت)', avatar: 'tarboosh' },
-      { name: 'بوشعيب الحريفي (اليمين)', avatar: 'djellaba' },
-      { name: 'ياسين القهواجي (الشريك)', avatar: 'tea' },
-      { name: 'عزيز الروندا (اليسار)', avatar: 'fez' }
+      { name: myName, avatar: myAvatar },
+      { name: 'بوشعيب الحريفي', avatar: 'djellaba' },
+      { name: 'ياسين (الشريك)', avatar: 'tea' },
+      { name: 'عزيز الروندا', avatar: 'fez' }
     ];
   }
 
@@ -60,7 +62,6 @@ class SoloRondaGame {
     this.lastCapturingPlayer = null;
     this.hands = [[], [], [], []];
 
-    // Right-to-Left: next dealer starts on the right
     this.currentTurn = (this.dealerIndex + 1) % 4;
     this.dealNextRound();
   }
@@ -74,35 +75,31 @@ class SoloRondaGame {
       this.hands[seat] = this.deck.splice(0, cardsPerPlayer);
     }
 
-    // 1. Trigger Slow Deliberate Dealing Animation (~4.8 seconds)
-    const dealDuration = (cardsPerPlayer * 4 * 280) + 600;
+    const dealDuration = (cardsPerPlayer * 4 * 240) + 600;
     if (this.client && this.client.triggerTafri9aDealAnimation) {
       this.client.triggerTafri9aDealAnimation(this.handDealRound);
     }
 
     this.updateUI();
 
-    // 2. Automatically Evaluate & Announce who has what (Quarteto, Tringa, Ronda)
     const declarations = this.evaluateAutomaticDeclarations();
 
-    // Calculate total delay before first move (deal duration + declaration announcement time)
     let totalAnnouncementTime = 0;
     if (declarations.length > 0) {
-      totalAnnouncementTime = declarations.length * 4000;
-      // Show announcements sequentially after deal finishes
+      totalAnnouncementTime = declarations.length * 3800;
       setTimeout(() => {
         declarations.forEach((decl, idx) => {
           setTimeout(() => {
             if (!this.active) return;
-            this.client.showAnnouncement(decl.title, decl.subtitle, 3800);
+            this.client.showAnnouncement(decl.title, decl.subtitle, 3500);
             if (this.audio) this.audio.playDeclaration(decl.type === 'tringa' || decl.type === 'quarteto' ? 'tringa' : 'ronda');
             this.updateUI();
-          }, idx * 4000);
+          }, idx * 3800);
         });
       }, dealDuration);
     }
 
-    const firstMoveWait = dealDuration + totalAnnouncementTime + 1200;
+    const firstMoveWait = dealDuration + totalAnnouncementTime + 900;
 
     setTimeout(() => {
       if (!this.active || this.isMatchOver) return;
@@ -135,8 +132,8 @@ class SoloRondaGame {
             category: 3,
             rank,
             basePoints: 10,
-            title: '👑 كـواطـرو (QUARTETO)!',
-            subtitle: `${playerName} عنده كـواطـرو!`
+            title: 'كواطرو (QUARTETO)!',
+            subtitle: `${playerName} عنده كواطرو!`
           };
           playerDeclarations.push(decl);
           teamDeclarations[team].push(decl);
@@ -148,8 +145,8 @@ class SoloRondaGame {
             category: 2,
             rank,
             basePoints: 5,
-            title: '🔥 تـريـنـغـا (TRINGA)!',
-            subtitle: `${playerName} عنده تـريـنـغـا!`
+            title: 'ترينغا (TRINGA)!',
+            subtitle: `${playerName} عنده ترينغا!`
           };
           playerDeclarations.push(decl);
           teamDeclarations[team].push(decl);
@@ -161,8 +158,8 @@ class SoloRondaGame {
             category: 1,
             rank,
             basePoints: 1,
-            title: '✨ رونـدا (RONDA)!',
-            subtitle: `${playerName} عنده رونـدا!`
+            title: 'روندا (RONDA)!',
+            subtitle: `${playerName} عنده روندا!`
           };
           playerDeclarations.push(decl);
           teamDeclarations[team].push(decl);
@@ -222,16 +219,16 @@ class SoloRondaGame {
       if (winningTeam !== null) {
         const totalPoints = [...t0Decls, ...t1Decls].reduce((sum, d) => sum + d.basePoints, 0);
         this.scores[winningTeam] += totalPoints;
-        const winnerLabel = winningTeam === 0 ? 'فرقتكم (الجنوب والشمال)' : 'فرقة الخصم (الشرق والغرب)';
+        const winnerLabel = winningTeam === 0 ? 'فرقتكم' : 'فرقة الخصم';
         resultAnnouncement = {
           type: 'reward',
-          title: '🏆 ربح الكومبو!',
-          subtitle: `${winnerLabel} ربحات وخدات نقاط الروندا/الترينغا كاملة (+${totalPoints} نقطة)`
+          title: 'ربح الكومبو!',
+          subtitle: `${winnerLabel} خدات نقاط الكومبو كاملة (+${totalPoints} نقطة)`
         };
       } else if (isTie) {
         resultAnnouncement = {
           type: 'tie',
-          title: '⚖️ تعادل فالروندا (باطل)',
+          title: 'تعادل (باطل)',
           subtitle: 'تساوات الكارطة عند الفرقتين بجوج (0 نقط)'
         };
       }
@@ -252,8 +249,8 @@ class SoloRondaGame {
       for (const rank of this.ranks) {
         deck.push({
           id: `${suit}_${rank}`,
-          suit: suit,
-          rank: rank
+          suit,
+          rank
         });
       }
     }
@@ -303,7 +300,6 @@ class SoloRondaGame {
     const isCapture = capturable.length > 0;
     const is9a3a = (this.tricksPlayedInHand + 1 === 40);
 
-    // Trigger Slow UNO-Style Flying Card Animation (1.4s)
     if (this.client && this.client.triggerUnoPlayAnimation) {
       this.client.triggerUnoPlayAnimation(playerIndex, this.botNames[playerIndex].name, playedCard);
     }
@@ -316,37 +312,34 @@ class SoloRondaGame {
 
       if (navigator.vibrate) navigator.vibrate([40, 20, 60]);
 
-      // 1. 9a3a with 12 (Rey / Cheikh) -> +1 3oud (5 pts)
       if (is9a3a && playedCard.rank === 12) {
         this.scores[team] += 5;
-        this.client.showAnnouncement('👑 القاعة بالشيخ (9a3a b\'12)!', `${this.botNames[playerIndex].name} دا عود كامل (+5)`, 4200);
+        this.client.showAnnouncement('القاعة بالشيخ!', `${this.botNames[playerIndex].name} ربح عود كامل (+5)`, 4000);
         if (this.audio) this.audio.playDeclaration('tringa');
       }
 
-      // 2. Darb / Khlis hit progression
       if (this.lastPlayedInfo && !this.lastPlayedInfo.captured && this.lastPlayedInfo.card.rank === playedCard.rank) {
         this.darbStreak++;
         if (this.darbStreak === 1) {
-          this.scores[team] += 1; // 1 7ajra
-          this.client.showAnnouncement('🎯 ضربة (كارطة)!', `${this.botNames[playerIndex].name} جاب حجرة (+1)`, 3500);
+          this.scores[team] += 1;
+          this.client.showAnnouncement('ضربة!', `${this.botNames[playerIndex].name} جاب حجرة (+1)`, 3200);
           if (this.audio) this.audio.playDarb();
         } else if (this.darbStreak === 2) {
-          this.scores[team] += 5; // Teammate counter-hit: 1 3oud (+5 pts)
-          this.client.showAnnouncement('💥 خـلاص (خلس)!', `${this.botNames[playerIndex].name} رد الصرف (+1 عود = 5 نقط)`, 4000);
+          this.scores[team] += 5;
+          this.client.showAnnouncement('خلاص!', `${this.botNames[playerIndex].name} رد الصرف (+1 عود = 5 نقط)`, 3800);
           if (this.audio) this.audio.playKhlis();
         } else {
-          this.scores[team] += 10; // 4th hit: 2 3ouds (+10 pts)
-          this.client.showAnnouncement('⚡ زيد خلص!', `${this.botNames[playerIndex].name} دا 2 عواد (+10 نقط)`, 4000);
+          this.scores[team] += 10;
+          this.client.showAnnouncement('زيد خلص!', `${this.botNames[playerIndex].name} ربح 2 عواد (+10 نقط)`, 3800);
           if (this.audio) this.audio.playKhlis();
         }
       } else {
         this.darbStreak = 0;
       }
 
-      // 3. Missa
       if (this.table.length === 0 && !is9a3a) {
         this.scores[team] += 1;
-        this.client.showAnnouncement('🧹 مـيـسـة (MISSA)!', `${this.botNames[playerIndex].name} خوى الطابلة مسح كلشي (+1)`, 3500);
+        this.client.showAnnouncement('ميسة!', `${this.botNames[playerIndex].name} مسح الطابلة كاملة (+1)`, 3200);
         if (this.audio) this.audio.playMissa();
       } else {
         if (this.audio) this.audio.playCapture();
@@ -363,12 +356,11 @@ class SoloRondaGame {
     this.tricksPlayedInHand++;
     this.checkDfo3Win();
 
-    // Right to Left turn progression (0 South -> 1 East -> 2 North -> 3 West)
     this.currentTurn = (this.currentTurn + 1) % 4;
 
     if (this.hands.every(h => h.length === 0)) {
       if (this.deck.length > 0) {
-        setTimeout(() => this.dealNextRound(), 1200);
+        setTimeout(() => this.dealNextRound(), 1100);
       } else {
         this.finishHand();
       }
@@ -381,8 +373,7 @@ class SoloRondaGame {
   }
 
   triggerBotTurn() {
-    // Deliberate relaxed bot delay (~2.0s to 2.8s) so human player easily follows the action!
-    const delay = Math.floor(Math.random() * 800) + 2000;
+    const delay = Math.floor(Math.random() * 700) + 1700;
     setTimeout(() => {
       if (!this.active || this.currentTurn === 0 || this.isMatchOver) return;
       const botHand = this.hands[this.currentTurn];
@@ -417,32 +408,42 @@ class SoloRondaGame {
 
     const c0 = this.collectedCards[0].length;
     const c1 = this.collectedCards[1].length;
-    if (c0 > 20) this.scores[0] += (c0 - 20);
-    if (c1 > 20) this.scores[1] += (c1 - 20);
+    const pts0 = Math.max(0, c0 - 20);
+    const pts1 = Math.max(0, c1 - 20);
+    if (c0 > 20) this.scores[0] += pts0;
+    if (c1 > 20) this.scores[1] += pts1;
 
     this.checkDfo3Win();
+    this.updateUI();
 
-    const scoreData0 = { ouds: Math.floor(this.scores[0] / 5), hajrat: this.scores[0] % 5, total: this.scores[0] };
-    const scoreData1 = { ouds: Math.floor(this.scores[1] / 5), hajrat: this.scores[1] % 5, total: this.scores[1] };
+    if (this.isMatchOver) return;
+
+    const s0 = { ouds: Math.floor(this.scores[0] / 5), hajrat: this.scores[0] % 5, total: this.scores[0] };
+    const s1 = { ouds: Math.floor(this.scores[1] / 5), hajrat: this.scores[1] % 5, total: this.scores[1] };
 
     const modal = document.getElementById('hand-summary-modal');
     const content = document.getElementById('hand-summary-content');
+    const btnNext = document.getElementById('btn-next-hand');
+    if (btnNext) btnNext.style.display = 'inline-flex';
+
     if (modal && content) {
       content.innerHTML = `
-        <div style="text-align:center;margin-bottom:16px;">
-          <h2 style="font-family:'Cairo';color:#f59e0b">📊 نهاية اليد #${this.handNumber}</h2>
-          <p style="color:#cbd5e1">حساب الأوراق (المعدل 20 ورقة)</p>
+        <div class="summary-head">
+          <h2>نهاية اليد #${this.handNumber}</h2>
+          <p>حساب الأوراق (المعدل 20 ورقة)</p>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
-          <div style="background:rgba(245,158,11,0.1);border:1px solid #f59e0b;padding:16px;border-radius:12px;text-align:center;">
-            <h3 style="color:#fbbf24">فرقتك (ذهبي)</h3>
-            <div style="font-size:24px;font-weight:900;margin:6px 0;">${c0} ورقة</div>
-            <div style="font-size:16px;font-weight:900;color:#fff">🪵 ${scoreData0.ouds} عواد | 🪨 ${scoreData0.hajrat} حجرات (${scoreData0.total} نقطة)</div>
+        <div class="summary-grid">
+          <div class="summary-card card-gold">
+            <h3>فرقتك (الذهبي)</h3>
+            <div class="summary-cards-num">${c0} ورقة</div>
+            <div class="summary-bonus">+${pts0} حجرة من الأوراق</div>
+            <div class="summary-total">${s0.ouds} عواد · ${s0.hajrat} حجرات (${s0.total} نقطة)</div>
           </div>
-          <div style="background:rgba(6,182,212,0.1);border:1px solid #06b6d4;padding:16px;border-radius:12px;text-align:center;">
-            <h3 style="color:#38bdf8">فرقة البوتات (أزرق)</h3>
-            <div style="font-size:24px;font-weight:900;margin:6px 0;">${c1} ورقة</div>
-            <div style="font-size:16px;font-weight:900;color:#fff">🪵 ${scoreData1.ouds} عواد | 🪨 ${scoreData1.hajrat} حجرات (${scoreData1.total} نقطة)</div>
+          <div class="summary-card card-blue">
+            <h3>فرقة البوتات (الأزرق)</h3>
+            <div class="summary-cards-num">${c1} ورقة</div>
+            <div class="summary-bonus">+${pts1} حجرة من الأوراق</div>
+            <div class="summary-total">${s1.ouds} عواد · ${s1.hajrat} حجرات (${s1.total} نقطة)</div>
           </div>
         </div>
       `;
@@ -457,7 +458,7 @@ class SoloRondaGame {
       for (let t = 0; t < 2; t++) {
         if (this.scores[t] >= 20) {
           this.currentDfo3 = 2;
-          this.client.showAnnouncement('🎉 داو الدفوع الأول!', `${t === 0 ? 'فرقتك' : 'فرقة البوتات'} وصلو لـ 4 عواد (20 نقطة)`, 4000);
+          this.client.showAnnouncement('الدفوع الأول!', `${t === 0 ? 'فرقتك' : 'فرقة البوتات'} وصلو لـ 4 عواد (20 نقطة)`, 3800);
           break;
         }
       }
@@ -470,14 +471,19 @@ class SoloRondaGame {
           if (this.audio) this.audio.playWin();
           const modal = document.getElementById('victory-modal');
           const content = document.getElementById('victory-modal-content');
+          const btnRestart = document.getElementById('btn-restart-match');
+          if (btnRestart) btnRestart.style.display = 'inline-flex';
+
           if (modal && content) {
             content.innerHTML = `
               <div class="victory-overlay">
-                <div class="victory-trophy">🏆</div>
-                <h1 style="font-family:'Cairo';color:#f59e0b;font-size:30px;">مبروك الفوز بالماتش!</h1>
-                <h2 style="color:#fff;font-size:20px;">الفائز: ${t === 0 ? 'فرقتك (ذهبي 👑)' : 'فرقة البوتات (أزرق 💎)'}</h2>
-                <div style="margin:16px 0;font-size:18px;font-weight:800;">
-                  النتيجة: فرقتك (${this.scores[0]}) - البوتات (${this.scores[1]})
+                <div class="victory-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                </div>
+                <h1 class="victory-title">مبروك الفوز بالماتش!</h1>
+                <h2 class="victory-winner">الفائز: ${t === 0 ? 'فرقتك (الذهبي)' : 'فرقة البوتات (الأزرق)'}</h2>
+                <div class="victory-scoreline">
+                  فرقتك (${this.scores[0]}) — البوتات (${this.scores[1]})
                 </div>
               </div>
             `;
@@ -490,9 +496,8 @@ class SoloRondaGame {
   }
 
   updateUI() {
-    // Show Quit button
     const btnQuit = document.getElementById('btn-quit-game');
-    if (btnQuit) btnQuit.style.display = 'flex';
+    if (btnQuit) btnQuit.style.display = 'inline-flex';
 
     const s0 = { ouds: Math.floor(this.scores[0] / 5), hajrat: this.scores[0] % 5, total: this.scores[0] };
     const s1 = { ouds: Math.floor(this.scores[1] / 5), hajrat: this.scores[1] % 5, total: this.scores[1] };
@@ -500,47 +505,53 @@ class SoloRondaGame {
     this.client.renderTeamScoreTray('team0-score-tray', s0, 0);
     this.client.renderTeamScoreTray('team1-score-tray', s1, 1);
 
-    const dfo3Text = this.currentDfo3 === 1 ? '🥇 الدفوع 1 (4 عواد = 20)' : '👑 الدفوع 2 (4 عواد وحجرة = 21)';
+    const dfo3Text = this.currentDfo3 === 1 ? 'الدفوع 1 · الهدف 20' : 'الدفوع 2 · الهدف 41';
     const dfo3Badge = document.getElementById('dfo3-badge-display');
     if (dfo3Badge) dfo3Badge.textContent = dfo3Text;
 
     const cardsInDeal = this.handDealRound === 1 ? 4 : 3;
     const dealRoundEl = document.getElementById('deal-round-display');
     if (dealRoundEl) {
-      dealRoundEl.textContent = `التفريقة ${this.handDealRound}/3 (${cardsInDeal} أوراق) | يد #${this.handNumber}`;
+      dealRoundEl.textContent = `التفريقة ${this.handDealRound}/3 (${cardsInDeal} أوراق) · يد #${this.handNumber}`;
     }
 
-    // Right to Left: South 0 -> East 1 (Right) -> North 2 (Partner) -> West 3 (Left)
     const p0 = { seat: 0, team: 0, name: this.botNames[0].name, avatar: this.botNames[0].avatar, cardsInHandCount: this.hands[0].length };
     const p1 = { seat: 1, team: 1, name: this.botNames[1].name, avatar: this.botNames[1].avatar, cardsInHandCount: this.hands[1].length };
     const p2 = { seat: 2, team: 0, name: this.botNames[2].name, avatar: this.botNames[2].avatar, cardsInHandCount: this.hands[2].length };
     const p3 = { seat: 3, team: 1, name: this.botNames[3].name, avatar: this.botNames[3].avatar, cardsInHandCount: this.hands[3].length };
 
-    this.client.renderPlayerSeat('seat-south', p0, this.currentTurn === 0, this.dealerIndex === 0, true, 0);
-    this.client.renderPlayerSeat('seat-east', p1, this.currentTurn === 1, this.dealerIndex === 1, false, 0);
-    this.client.renderPlayerSeat('seat-north', p2, this.currentTurn === 2, this.dealerIndex === 2, false, 0);
-    this.client.renderPlayerSeat('seat-west', p3, this.currentTurn === 3, this.dealerIndex === 3, false, 0);
+    this.client.renderPlayerSeat('seat-south', p0, this.currentTurn === 0, this.dealerIndex === 0, true);
+    this.client.renderPlayerSeat('seat-east', p1, this.currentTurn === 1, this.dealerIndex === 1, false);
+    this.client.renderPlayerSeat('seat-north', p2, this.currentTurn === 2, this.dealerIndex === 2, false);
+    this.client.renderPlayerSeat('seat-west', p3, this.currentTurn === 3, this.dealerIndex === 3, false);
 
-    // Render South Hand
+    const isMyTurn = (this.currentTurn === 0 && !this.isMatchOver);
+    this.client.setTurnHint(isMyTurn);
+
     const handContainer = document.getElementById('my-hand-container');
     if (handContainer) {
-      const isMyTurn = (this.currentTurn === 0 && !this.isMatchOver);
       handContainer.innerHTML = this.hands[0].map(c => this.client.renderCardHTML(c, isMyTurn)).join('');
 
       handContainer.querySelectorAll('.ronda-card.is-playable').forEach(cardEl => {
+        const cardRank = parseInt(cardEl.dataset.rank, 10);
         cardEl.addEventListener('click', () => {
+          this.client.clearCaptureHighlights();
           this.playCard(0, cardEl.dataset.cardId);
+        });
+        cardEl.addEventListener('mouseenter', () => {
+          this.client.previewCaptures(cardRank, this.table);
+        });
+        cardEl.addEventListener('mouseleave', () => {
+          this.client.clearCaptureHighlights();
         });
       });
     }
 
-    // Render Table
     const tableContainer = document.getElementById('table-cards-grid');
     if (tableContainer) {
       tableContainer.innerHTML = this.table.map(c => this.client.renderCardHTML(c, false)).join('');
     }
 
-    // Render Deck Count
     const deckEl = document.getElementById('table-deck-count');
     if (deckEl) {
       deckEl.textContent = `${this.deck.length} ورقة`;
