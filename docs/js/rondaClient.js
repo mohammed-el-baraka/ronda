@@ -18,6 +18,12 @@ class RondaClient {
     this.onlinePlayersCount = 0;
     this.lastMatchReward = null;
     this.turnTimerInterval = null;
+    this.roundClockInterval = null;
+    this.roundClockSeconds = 0;
+    this.roundClockHand = null;
+    this.selectedHandCardId = null;
+    this.lastTeamScores = [{ ouds: 0, hajrat: 0, total: 0 }, { ouds: 0, hajrat: 0, total: 0 }];
+    this.lastRoundSummaryText = 'الدفوع 1 · التفريقة 1/3';
     this.mmTimerInterval = null;
     this.mmStartedAt = 0;
     this.audio = window.rondaAudio;
@@ -37,6 +43,7 @@ class RondaClient {
       nameInput.value = this.profile.name;
     }
     document.querySelectorAll('.av-pick').forEach(el => {
+      el.innerHTML = this.getAvatarSVG(el.dataset.avatar);
       el.classList.toggle('selected', el.dataset.avatar === this.selectedAvatar);
     });
     this.renderProfileAndArenaUI();
@@ -315,7 +322,7 @@ class RondaClient {
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['rules-modal', 'qr-modal', 'quit-confirm-modal', 'leaderboard-modal', 'server-modal'].forEach(id => this.closeModal(id));
+        ['rules-modal', 'qr-modal', 'quit-confirm-modal', 'leaderboard-modal', 'server-modal', 'table-settings-modal'].forEach(id => this.closeModal(id));
         const chatDrawer = document.getElementById('chat-drawer');
         if (chatDrawer) chatDrawer.classList.remove('open');
         const emoteTray = document.getElementById('emote-tray');
@@ -376,6 +383,59 @@ class RondaClient {
         this.connectToServer();
         this.closeModal('server-modal');
         this.showToast('تم إعادة ضبط السيرفر للافتراضي');
+      });
+    }
+
+    // Bottom-Left Settings Gear Button & Top-Right Score Pill
+    const openTableSettings = () => {
+      this.syncTableSettingsModal();
+      this.openModal('table-settings-modal');
+    };
+    const btnTableSettings = document.getElementById('btn-table-settings');
+    if (btnTableSettings) btnTableSettings.addEventListener('click', openTableSettings);
+    const hudScoreBtn = document.getElementById('hud-score-pill-btn');
+    if (hudScoreBtn) hudScoreBtn.addEventListener('click', openTableSettings);
+
+    const btnSettingsAudio = document.getElementById('btn-settings-audio');
+    if (btnSettingsAudio) {
+      btnSettingsAudio.addEventListener('click', () => {
+        const btnAudioTop = document.getElementById('btn-toggle-audio');
+        if (btnAudioTop) btnAudioTop.click();
+        this.syncTableSettingsModal();
+      });
+    }
+    const btnSettingsChat = document.getElementById('btn-settings-chat');
+    if (btnSettingsChat) {
+      btnSettingsChat.addEventListener('click', () => {
+        this.closeModal('table-settings-modal');
+        const chatDrawer = document.getElementById('chat-drawer');
+        if (chatDrawer) chatDrawer.classList.add('open');
+      });
+    }
+    const btnSettingsRules = document.getElementById('btn-settings-rules');
+    if (btnSettingsRules) {
+      btnSettingsRules.addEventListener('click', () => {
+        this.closeModal('table-settings-modal');
+        this.openModal('rules-modal');
+      });
+    }
+    const btnSettingsLeave = document.getElementById('btn-settings-leave');
+    if (btnSettingsLeave) {
+      btnSettingsLeave.addEventListener('click', () => {
+        this.closeModal('table-settings-modal');
+        this.openModal('quit-confirm-modal');
+      });
+    }
+
+    // Tap empty tabletop felt to deselect lifted card & close emote tray
+    const arenaEl = document.getElementById('game-arena');
+    if (arenaEl) {
+      arenaEl.addEventListener('click', (e) => {
+        if (!e.target.closest('.ronda-card') && !e.target.closest('.emote-dock')) {
+          this.clearSelectedCard();
+          const tray = document.getElementById('emote-tray');
+          if (tray) tray.classList.remove('open');
+        }
       });
     }
 
@@ -469,6 +529,8 @@ class RondaClient {
         const gameView = document.getElementById('game-view');
         if (lobbyView) lobbyView.style.display = 'none';
         if (gameView) gameView.style.display = 'flex';
+        document.body.classList.add('in-game');
+        this.startRoundClock(1);
         this.isOnlineMatch = false;
         this.lastMatchReward = null;
 
@@ -878,6 +940,8 @@ class RondaClient {
     const btnQuit = document.getElementById('btn-quit-game');
 
     if (state.status === 'LOBBY') {
+      document.body.classList.remove('in-game');
+      this.stopRoundClock();
       if (lobbyView) lobbyView.style.display = 'none';
       if (roomLobbyView) roomLobbyView.style.display = 'flex';
       if (gameView) gameView.style.display = 'none';
@@ -885,6 +949,7 @@ class RondaClient {
       this.stopTurnTimer();
       this.renderRoomLobby(state);
     } else if (state.status === 'PLAYING') {
+      document.body.classList.add('in-game');
       if (lobbyView) lobbyView.style.display = 'none';
       if (roomLobbyView) roomLobbyView.style.display = 'none';
       if (gameView) gameView.style.display = 'flex';
@@ -894,7 +959,10 @@ class RondaClient {
   }
 
   showLobby() {
+    document.body.classList.remove('in-game');
     this.stopTurnTimer();
+    this.stopRoundClock();
+    this.selectedHandCardId = null;
     const lobbyView = document.getElementById('lobby-view');
     const roomLobbyView = document.getElementById('room-lobby-view');
     const gameView = document.getElementById('game-view');
@@ -977,9 +1045,20 @@ class RondaClient {
     const btnQuit = document.getElementById('btn-quit-game');
     if (btnQuit) btnQuit.style.display = 'inline-flex';
 
-    // 1. Score Trays
+    // 1. Score Trays + Compact Top-Right Score Pill
     this.renderTeamScoreTray('team0-score-tray', gs.teamScoreBreakdown[0], 0);
     this.renderTeamScoreTray('team1-score-tray', gs.teamScoreBreakdown[1], 1);
+    const viewerSeatForScore = this.mySeat >= 0 ? this.mySeat : 0;
+    const myTeamIdx = (gs.players[viewerSeatForScore]?.team === 1) ? 1 : 0;
+    this.updateCompactHud({
+      myScore: gs.teamScoreBreakdown[myTeamIdx]?.total ?? 0,
+      oppScore: gs.teamScoreBreakdown[1 - myTeamIdx]?.total ?? 0,
+      handNumber: gs.handNumber || 1,
+      dealRound: gs.handDealRound || 1,
+      dfo3Text: gs.currentDfo3 === 1 ? 'الدفوع 1 · الهدف 20' : 'الدفوع 2 · الهدف 41',
+      deckCount: gs.deckCount || 0,
+      isMyTurn: (viewerSeatForScore === gs.currentTurn) && (gs.state === 'PLAYING')
+    });
 
     // 2. Dfo3 & Deal Info
     const dfo3Text = gs.currentDfo3 === 1
@@ -1029,36 +1108,27 @@ class RondaClient {
     // Start live turn countdown bar if online timer active
     this.syncTurnTimer(state.turnDeadline, state.turnDurationMs || 20000);
 
-    // 4. Render My Hand (South)
+    // 4. Render My Hand (South) with bold badges, action tags, and tap-lift selection
     const myPlayer = gs.players[posSouth];
     const isMyTurn = (posSouth === gs.currentTurn) && (gs.state === 'PLAYING');
     this.setTurnHint(isMyTurn);
 
     const myHandContainer = document.getElementById('my-hand-container');
     if (myHandContainer && myPlayer && myPlayer.hand) {
-      myHandContainer.innerHTML = myPlayer.hand.map(card => {
-        return this.renderCardHTML(card, isMyTurn);
-      }).join('');
-
-      myHandContainer.querySelectorAll('.ronda-card.is-playable').forEach(cardEl => {
-        const cardId = cardEl.dataset.cardId;
-        const cardRank = parseInt(cardEl.dataset.rank, 10);
-
-        cardEl.addEventListener('click', () => this.playCard(cardId));
-        cardEl.addEventListener('mouseenter', () => this.previewCaptures(cardRank, gs.table));
-        cardEl.addEventListener('mouseleave', () => this.clearCaptureHighlights());
+      this.renderInteractiveHand(myHandContainer, myPlayer.hand, gs.table, isMyTurn, null, (cardId) => {
+        this.playCard(cardId);
       });
     }
 
-    // 5. Render Table Cards
+    // 5. Render Table Cards (organic rotation + empty state)
     const tableContainer = document.getElementById('table-cards-grid');
     if (tableContainer) {
-      tableContainer.innerHTML = gs.table.map(card => this.renderCardHTML(card, false)).join('');
+      this.renderTableCards(tableContainer, gs.table, null);
     }
 
     // 6. Update Deck Pile Count
     const deckCountEl = document.getElementById('table-deck-count');
-    if (deckCountEl) deckCountEl.textContent = `${gs.deckCount} ورقة`;
+    if (deckCountEl) deckCountEl.textContent = `${gs.deckCount}`;
 
     // 7. Modals
     if (gs.state === 'ROUND_OVER' && !gs.isMatchOver) {
@@ -1119,12 +1189,93 @@ class RondaClient {
     }, 2650);
   }
 
-  setTurnHint(isMyTurn) {
+  setTurnHint(isMyTurn, customText = null) {
     const hint = document.getElementById('turn-hint-pill');
-    if (hint) hint.style.display = isMyTurn ? 'inline-flex' : 'none';
+    if (hint) {
+      hint.style.display = isMyTurn ? 'inline-flex' : 'none';
+      if (isMyTurn) {
+        hint.textContent = customText || 'دورك — اختار ورقة';
+      }
+    }
+    const arena = document.getElementById('game-arena');
+    if (arena) arena.classList.toggle('is-my-turn', !!isMyTurn);
+  }
+
+  startRoundClock(handNumber = 1) {
+    if (this.roundClockHand !== handNumber) {
+      this.roundClockHand = handNumber;
+      this.roundClockSeconds = 0;
+    }
+    this.renderRoundClock();
+    if (!this.roundClockInterval) {
+      this.roundClockInterval = setInterval(() => {
+        this.roundClockSeconds++;
+        this.renderRoundClock();
+      }, 1000);
+    }
+  }
+
+  stopRoundClock() {
+    if (this.roundClockInterval) {
+      clearInterval(this.roundClockInterval);
+      this.roundClockInterval = null;
+    }
+    this.roundClockHand = null;
+  }
+
+  renderRoundClock() {
+    const el = document.getElementById('hud-round-clock');
+    if (!el) return;
+    const mins = String(Math.floor(this.roundClockSeconds / 60)).padStart(2, '0');
+    const secs = String(this.roundClockSeconds % 60).padStart(2, '0');
+    el.textContent = `${mins}:${secs}`;
+  }
+
+  updateCompactHud({ myScore, oppScore, handNumber, dealRound, dfo3Text, deckCount, isMyTurn }) {
+    this.startRoundClock(handNumber);
+    const myEl = document.getElementById('hud-my-score');
+    const oppEl = document.getElementById('hud-opp-score');
+    const roundEl = document.getElementById('hud-round-label');
+    const deckStack = document.getElementById('table-deck-stack');
+
+    if (myEl) myEl.textContent = String(myScore ?? 0);
+    if (oppEl) oppEl.textContent = String(oppScore ?? 0);
+    if (roundEl) roundEl.textContent = `يد ${handNumber} · ${dealRound}/3`;
+    if (deckStack) {
+      deckStack.classList.toggle('deck-empty', (deckCount ?? 0) <= 0);
+      deckStack.classList.toggle('beacon-active', !!isMyTurn);
+    }
+    this.lastRoundSummaryText = `${dfo3Text || ''} · يد ${handNumber} · التفريقة ${dealRound}/3`;
+  }
+
+  syncTableSettingsModal() {
+    const grid = document.getElementById('settings-score-details');
+    const meta = document.getElementById('settings-round-meta');
+    const audioBtn = document.getElementById('btn-settings-audio');
+    if (grid) {
+      const s0 = this.lastTeamScores[0] || { ouds: 0, hajrat: 0, total: 0 };
+      const s1 = this.lastTeamScores[1] || { ouds: 0, hajrat: 0, total: 0 };
+      grid.innerHTML = `
+        <div class="settings-score-card sc-my">
+          <h4>فرقتك (فرقة 1)</h4>
+          <div class="sc-pts">${s0.total}</div>
+          <div class="sc-sub">${s0.ouds} عواد · ${s0.hajrat} حجرات</div>
+        </div>
+        <div class="settings-score-card sc-opp">
+          <h4>الخصم (فرقة 2)</h4>
+          <div class="sc-pts">${s1.total}</div>
+          <div class="sc-sub">${s1.ouds} عواد · ${s1.hajrat} حجرات</div>
+        </div>
+      `;
+    }
+    if (meta) meta.textContent = this.lastRoundSummaryText || '';
+    if (audioBtn && this.audio) {
+      audioBtn.textContent = this.audio.muted ? 'الصوت: مكتوم' : 'الصوت: مفعّل';
+    }
   }
 
   renderTeamScoreTray(containerId, scoreData, teamIdx) {
+    if (scoreData) this.lastTeamScores[teamIdx] = scoreData;
     const container = document.getElementById(containerId);
     if (!container || !scoreData) return;
 
@@ -1171,10 +1322,15 @@ class RondaClient {
 
     const podHTML = `
       <div class="player-pod ${teamClass} ${isCurrentTurn ? 'active-turn' : ''}" data-seat="${player.seat}">
-        <span class="p-avatar">${avatarSVG}</span>
-        <span class="p-name">${player.name}</span>
-        ${trophyPill}
-        ${isDealer ? '<span class="p-dealer" title="الموزع">D</span>' : ''}
+        <span class="p-avatar">
+          ${avatarSVG}
+          ${isDealer ? '<span class="p-dealer" title="الموزع">D</span>' : ''}
+        </span>
+        <span class="p-name-tag">
+          <span class="p-team-dot"></span>
+          <span class="p-name">${player.name}</span>
+          ${trophyPill}
+        </span>
         ${timerBar}
       </div>
     `;
@@ -1186,29 +1342,166 @@ class RondaClient {
       const count = player.cardsInHandCount || 0;
       let cardsBackHTML = '';
       for (let i = 0; i < count; i++) {
-        cardsBackHTML += `
-          <div class="ronda-card card-back">
-            <img src="images/cards/card_back.png" class="ronda-card-img" alt="">
-          </div>
-        `;
+        cardsBackHTML += `<div class="ronda-card card-back"></div>`;
       }
-      container.innerHTML = `
-        ${podHTML}
-        <div class="opp-fan">${cardsBackHTML}</div>
-      `;
+      const fanWrapHTML = count > 0
+        ? `<div class="opp-hand-wrap"><div class="opp-fan">${cardsBackHTML}</div><span class="opp-count-pill">${count}</span></div>`
+        : '';
+      container.innerHTML = `${podHTML}${fanWrapHTML}`;
     }
   }
 
   getAvatarSVG(avatar) {
-    const icons = {
-      tarboosh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18M5 18l2-10 5 4 5-4 2 10"/></svg>',
-      fez:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.4L21 9.3l-5 4.4 1.5 6.5L12 16.8l-5.5 3.4L8 13.7 3 9.3l6.4-.9L12 2z"/></svg>',
-      djellaba: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>',
-      tea:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3"/></svg>',
-      sheikh:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/></svg>',
-      mustache: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>'
+    const key = ['tarboosh', 'fez', 'djellaba', 'tea', 'sheikh', 'mustache'].includes(avatar) ? avatar : 'tarboosh';
+    const shapes = {
+      tarboosh: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="18" r="24" fill="rgba(255,255,255,0.18)"/><path d="M17 47L22 19Q32 15 42 19L47 47Q32 53 17 47Z" fill="#b31926"/><path d="M18 45L23 19Q32 16 41 19L45 45Q32 50 18 45Z" fill="#e02438"/><path d="M18 43Q32 48 45 43" stroke="#ffd34e" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M32 17Q45 15 49 31" stroke="#1a1d29" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="49" cy="35" rx="4" ry="5.5" fill="#1a1d29"/><circle cx="32" cy="17" r="3.5" fill="#ffd34e"/></svg>`,
+      fez: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="18" r="24" fill="rgba(255,255,255,0.16)"/><g transform="translate(32 32)"><rect x="-15" y="-15" width="30" height="30" rx="3" fill="#ffd34e"/><rect x="-15" y="-15" width="30" height="30" rx="3" transform="rotate(45)" fill="#ffd34e"/><circle r="11" fill="#0d2d7a"/><circle r="7" fill="#56f0ea"/><circle r="3" fill="#ffffff"/></g></svg>`,
+      djellaba: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="18" r="24" fill="rgba(255,255,255,0.16)"/><path d="M16 50V30Q16 13 32 12Q48 13 48 30V50Z" fill="#ffd34e"/><path d="M21 48V31Q21 19 32 18Q43 19 43 31V48Z" fill="#0a4d33"/><circle cx="32" cy="34" r="6" fill="#fff1a8"/></svg>`,
+      tea: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="18" r="24" fill="rgba(255,255,255,0.16)"/><rect x="21" y="46" width="22" height="5" rx="2.5" fill="#ffd34e"/><ellipse cx="32" cy="36" rx="14" ry="11" fill="#fff7e2"/><polygon points="22,27 32,14 42,27" fill="#ffd34e"/><circle cx="32" cy="13" r="3" fill="#fff7e2"/><path d="M19 38Q10 32 13 21" stroke="#fff7e2" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M45 30Q55 34 45 43" stroke="#ffd34e" stroke-width="3.8" stroke-linecap="round" fill="none"/></svg>`,
+      sheikh: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="18" r="24" fill="rgba(255,255,255,0.16)"/><polygon points="13,45 12,23 23,32 32,15 41,32 52,23 51,45" fill="#ffd34e"/><rect x="13" y="44" width="38" height="6" rx="3" fill="#fff3b0"/><circle cx="32" cy="35" r="4.5" fill="#28c375"/></svg>`,
+      mustache: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="18" r="24" fill="rgba(255,255,255,0.16)"/><path d="M39 46A18 18 0 1 1 39 18A14 14 0 1 0 39 46Z" fill="#ffd34e"/><polygon points="42,20 44,26 50,26 45,30 47,36 42,32 37,36 39,30 34,26 40,26" fill="#ffffff"/></svg>`
     };
-    return icons[avatar] || icons.tarboosh;
+    return `<span class="av-art av-${key}">${shapes[key]}</span>`;
+  }
+
+  getSuitPipSVG(suit) {
+    switch (suit) {
+      case 'oros':
+        return '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#fff"/><circle cx="8" cy="8" r="3.4" fill="none" stroke="#d9820b" stroke-width="1.8"/></svg>';
+      case 'copas':
+        return '<svg viewBox="0 0 16 16"><path d="M3 2.5h10q-.5 6.8-5 7.4-4.5-.6-5-7.4Z" fill="#fff"/><rect x="7" y="9.5" width="2" height="3.5" fill="#fff"/><rect x="4.5" y="12.5" width="7" height="2" rx="1" fill="#fff"/></svg>';
+      case 'espadas':
+        return '<svg viewBox="0 0 16 16"><polygon points="8,1 10.5,10 5.5,10" fill="#fff"/><rect x="3" y="9.8" width="10" height="2.1" rx="1" fill="#fff"/><rect x="7" y="11.5" width="2" height="3.5" fill="#fff"/></svg>';
+      default:
+        return '<svg viewBox="0 0 16 16"><polygon points="7,1.5 11,2.5 9,14.5 5.5,13.8" fill="#fff"/><circle cx="4.8" cy="6" r="1.7" fill="#fff"/><circle cx="11.4" cy="8.8" r="1.7" fill="#fff"/></svg>';
+    }
+  }
+
+  computeCaptureIds(playedRank, tableCards) {
+    const table = tableCards || [];
+    const matching = table.filter(c => c.rank === playedRank);
+    if (matching.length === 0) return new Set();
+    const capturedIds = new Set(matching.map(c => c.id));
+    let curRank = playedRank;
+    const ranksOrder = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+    while (true) {
+      const idx = ranksOrder.indexOf(curRank);
+      if (idx === -1 || idx === ranksOrder.length - 1) break;
+      const nextRank = ranksOrder[idx + 1];
+      const nextCards = table.filter(c => c.rank === nextRank);
+      if (nextCards.length > 0) {
+        nextCards.forEach(c => capturedIds.add(c.id));
+        curRank = nextRank;
+      } else {
+        break;
+      }
+    }
+    return capturedIds;
+  }
+
+  clearSelectedCard() {
+    this.selectedHandCardId = null;
+    this.clearCaptureHighlights();
+    document.querySelectorAll('#my-hand-container .ronda-card.is-selected').forEach(el => {
+      el.classList.remove('is-selected');
+    });
+    const arena = document.getElementById('game-arena');
+    if (arena && arena.classList.contains('is-my-turn')) {
+      this.setTurnHint(true, 'دورك — اختار ورقة');
+    }
+  }
+
+  renderInteractiveHand(container, hand, tableCards, isMyTurn, lastDroppedRank, onPlay) {
+    if (!container) return;
+    if (!isMyTurn || !hand.some(c => c.id === this.selectedHandCardId)) {
+      this.selectedHandCardId = null;
+    }
+
+    container.innerHTML = hand.map(card => {
+      let actionTag = null;
+      let actionClass = '';
+      if (isMyTurn) {
+        const cap = this.computeCaptureIds(card.rank, tableCards);
+        if (cap.size > 0) {
+          if (lastDroppedRank !== null && lastDroppedRank === card.rank) {
+            actionTag = 'ضربة +1';
+            actionClass = 'tag-darb';
+          } else if (tableCards.length > 0 && cap.size === tableCards.length) {
+            actionTag = 'ميسة +1';
+            actionClass = 'tag-missa';
+          } else {
+            actionTag = `أكل ${cap.size}`;
+            actionClass = 'tag-capture';
+          }
+        }
+      }
+      return this.renderCardHTML(card, isMyTurn, {
+        selected: isMyTurn && this.selectedHandCardId === card.id,
+        actionTag,
+        actionClass
+      });
+    }).join('');
+
+    container.querySelectorAll('.ronda-card.is-playable').forEach(cardEl => {
+      const cardId = cardEl.dataset.cardId;
+      const cardRank = parseInt(cardEl.dataset.rank, 10);
+
+      cardEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.selectedHandCardId === cardId) {
+          this.selectedHandCardId = null;
+          this.clearCaptureHighlights();
+          onPlay(cardId);
+        } else {
+          this.selectedHandCardId = cardId;
+          container.querySelectorAll('.ronda-card').forEach(el => {
+            el.classList.toggle('is-selected', el.dataset.cardId === cardId);
+          });
+          this.clearCaptureHighlights();
+          this.previewCaptures(cardRank, tableCards);
+          const capCount = this.computeCaptureIds(cardRank, tableCards).size;
+          this.setTurnHint(true, capCount > 0 ? `اضغط للأكل (+${capCount})!` : 'اضغط مرة ثانية للعب');
+          if (navigator.vibrate) navigator.vibrate(15);
+        }
+      });
+
+      cardEl.addEventListener('mouseenter', () => {
+        if (!this.selectedHandCardId) this.previewCaptures(cardRank, tableCards);
+      });
+      cardEl.addEventListener('mouseleave', () => {
+        if (!this.selectedHandCardId) this.clearCaptureHighlights();
+      });
+    });
+  }
+
+  renderTableCards(container, tableCards, darbCardId = null) {
+    if (!container) return;
+    if (!tableCards || tableCards.length === 0) {
+      container.innerHTML = `
+        <div class="table-empty-hint" dir="rtl">
+          <div class="table-empty-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2z"/>
+            </svg>
+          </div>
+          <span class="table-empty-text">الطابلة خاوية</span>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = tableCards.map(card => {
+      let hash = 0;
+      for (let i = 0; i < card.id.length; i++) hash = (hash * 31 + card.id.charCodeAt(i)) & 0x7fffffff;
+      const rot = (((hash % 100) / 100) - 0.5) * 9.5;
+      const jitter = ((hash % 7) - 3);
+      const isDarb = darbCardId && darbCardId === card.id;
+      return this.renderCardHTML(card, false, {
+        style: `--card-rot:${rot.toFixed(1)}deg;--card-jitter:${jitter}px;`,
+        actionTag: isDarb ? 'ضربة' : null,
+        actionClass: isDarb ? 'tag-darb' : ''
+      });
+    }).join('');
   }
 
   triggerUnoPlayAnimation(playerSeat, playerName, card) {
@@ -1266,14 +1559,25 @@ class RondaClient {
     }
   }
 
-  renderCardHTML(card, isPlayable = false) {
+  renderCardHTML(card, isPlayable = false, opts = {}) {
     if (!card) return '';
+    const pip = this.getSuitPipSVG(card.suit);
+    const selectedCls = opts.selected ? 'is-selected' : '';
+    const styleAttr = opts.style ? `style="${opts.style}"` : '';
+    const actionHTML = opts.actionTag
+      ? `<span class="card-action-tag ${opts.actionClass || 'tag-capture'}">${opts.actionTag}</span>`
+      : '';
     return `
-      <div class="ronda-card ${isPlayable ? 'is-playable' : ''}"
+      <div class="ronda-card ${isPlayable ? 'is-playable' : ''} ${selectedCls}"
+           ${styleAttr}
            data-card-id="${card.id}"
            data-rank="${card.rank}"
            data-suit="${card.suit}">
+        <span class="card-rank-pill suit-${card.suit}">
+          <span>${card.rank}</span>${pip}
+        </span>
         <img src="images/cards/${card.suit}_${card.rank}.png" class="ronda-card-img" alt="${card.suit} ${card.rank}" loading="eager">
+        ${actionHTML}
       </div>
     `;
   }

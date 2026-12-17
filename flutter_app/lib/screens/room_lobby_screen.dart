@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../models/card_model.dart';
 import '../services/online_service.dart';
 import '../services/profile_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/chunky_widgets.dart';
 import 'game_screen.dart';
 
 class RoomLobbyScreen extends StatefulWidget {
@@ -61,146 +61,218 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
         final allFilled = seats.length == 4 && seats.every((s) => s['player'] != null);
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('غرفة الانتظار', style: TextStyle(fontWeight: FontWeight.w800)),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_rounded),
-              onPressed: () {
-                online.leaveRoom();
-                Navigator.pop(context);
-              },
-            ),
-          ),
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Big tappable Room Code Card
-                      InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: code));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('تم نسخ رمز الطابلة'),
-                              behavior: SnackBarBehavior.floating,
+          body: SkyBackdrop(
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Header bar
+                        Row(
+                          children: [
+                            ChunkyIconButton(
+                              icon: Icons.arrow_back_rounded,
+                              size: 42,
+                              onPressed: () {
+                                online.leaveRoom();
+                                Navigator.pop(context);
+                              },
                             ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Column(
-                            children: [
-                              const Text(
-                                'رمز الطابلة (اضغط للنسخ)',
-                                style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                code,
-                                style: const TextStyle(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 8,
-                                  color: AppColors.emerald,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // 4 Seats
-                      Expanded(
-                        child: GridView.builder(
-                          itemCount: seats.length,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 1.25,
-                          ),
-                          itemBuilder: (_, idx) {
-                            final slot = seats[idx];
-                            final player = slot['player'] as Map?;
-                            final team = (slot['team'] as num?)?.toInt() ?? (idx % 2);
-                            final isMe = online.mySeat == idx;
-
-                            return Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: team == 0
-                                      ? AppColors.emerald.withValues(alpha: 0.45)
-                                      : AppColors.gold.withValues(alpha: 0.5),
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    player != null
-                                        ? AvatarOption.iconFor(player['avatar']?.toString() ?? 'tarboosh')
-                                        : Icons.person_add_alt_1_rounded,
-                                    color: team == 0 ? AppColors.emerald : AppColors.gold,
-                                    size: 26,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    player != null
-                                        ? '${player['name']}${isMe ? ' (أنت)' : ''}'
-                                        : 'مقعد فارغ',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    team == 0 ? 'فرقة 1' : 'فرقة 2',
-                                    style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
+                            const SizedBox(width: 12),
+                            Text(
+                              'غرفة الانتظار',
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                shadows: [
+                                  Shadow(
+                                    color: const Color(0xFF0A395B).withValues(alpha: 0.4),
+                                    offset: const Offset(0, 2),
+                                    blurRadius: 4,
                                   ),
                                 ],
                               ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Big tappable Room Code Card
+                        GestureDetector(
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: code));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('تم نسخ رمز الطابلة'),
+                                behavior: SnackBarBehavior.floating,
+                              ),
                             );
                           },
-                        ),
-                      ),
-
-                      if (online.isHost) ...[
-                        OutlinedButton(
-                          onPressed: () => online.fillRoomBots(),
-                          child: const Text('تعمير المقاعد بالبوتات'),
-                        ),
-                        const SizedBox(height: 10),
-                        ElevatedButton(
-                          onPressed: allFilled ? () => online.startRoomGame() : null,
-                          child: const Text('بدء اللعبة'),
-                        ),
-                      ] else
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 14),
-                          child: Text(
-                            'ف انتظار المضيف يبدأ اللعبة...',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.inkSoft, fontWeight: FontWeight.w700),
+                          child: ChunkySurface(
+                            padding: const EdgeInsets.all(18),
+                            radius: 22,
+                            depth: 5,
+                            color: AppColors.bgCream,
+                            child: Column(
+                              children: [
+                                const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.copy_rounded, size: 15, color: AppColors.inkSoft),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      'رمز الطابلة (اضغط للنسخ)',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.inkSoft,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  code,
+                                  style: const TextStyle(
+                                    fontSize: 34,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 8,
+                                    color: AppColors.emerald,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                    ],
+
+                        const SizedBox(height: 16),
+
+                        // 4 Moroccan Tabletop Seats
+                        Expanded(
+                          child: GridView.builder(
+                            itemCount: seats.length,
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 12,
+                              childAspectRatio: 1.08,
+                            ),
+                            itemBuilder: (_, idx) {
+                              final slot = seats[idx];
+                              final player = slot['player'] as Map?;
+                              final team = (slot['team'] as num?)?.toInt() ?? (idx % 2);
+                              final isMe = online.mySeat == idx;
+                              final teamColor = team == 0 ? AppColors.emerald : AppColors.azure;
+
+                              return ChunkySurface(
+                                padding: const EdgeInsets.all(12),
+                                radius: 20,
+                                depth: 4,
+                                color: AppColors.bgCream,
+                                borderColor: teamColor.withValues(alpha: 0.45),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (player != null)
+                                      MoroccanAvatarBadge(
+                                        avatarKey: player['avatar']?.toString() ?? 'tarboosh',
+                                        size: 46,
+                                        isTurn: isMe,
+                                        isAlly: team == 0,
+                                        showNameTag: false,
+                                      )
+                                    else
+                                      Container(
+                                        width: 52,
+                                        height: 52,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(16),
+                                          border: Border.all(
+                                            color: AppColors.borderDepth,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.person_add_alt_1_rounded,
+                                          color: teamColor,
+                                          size: 26,
+                                        ),
+                                      ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      player != null
+                                          ? '${player['name']}${isMe ? ' (أنت)' : ''}'
+                                          : 'مقعد فارغ',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13.5,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: team == 0 ? AppColors.emeraldSoft : AppColors.azureSoft,
+                                        borderRadius: BorderRadius.circular(99),
+                                      ),
+                                      child: Text(
+                                        team == 0 ? 'فرقة 1' : 'فرقة 2',
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w900,
+                                          color: teamColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+
+                        if (online.isHost) ...[
+                          ChunkyButton(
+                            label: 'تعمير المقاعد بالبوتات',
+                            icon: Icons.smart_toy_rounded,
+                            style: ChunkyButtonStyle.cream,
+                            height: 48,
+                            onPressed: () => online.fillRoomBots(),
+                          ),
+                          const SizedBox(height: 10),
+                          ChunkyButton(
+                            label: 'بدء اللعبة',
+                            icon: Icons.play_arrow_rounded,
+                            style: ChunkyButtonStyle.gold,
+                            onPressed: allFilled ? () => online.startRoomGame() : null,
+                          ),
+                        ] else
+                          ChunkySurface(
+                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                            radius: 18,
+                            depth: 3,
+                            color: AppColors.bgCream,
+                            child: const Text(
+                              'ف انتظار المضيف يبدأ اللعبة...',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.inkSoft,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

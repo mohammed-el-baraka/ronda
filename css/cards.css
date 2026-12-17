@@ -1,6 +1,7 @@
 /*
- * Moroccan Ronda — Card & Animation System (v3.0)
- * Crisp playing card framing, tactile fan hand, smooth flight & dealing arcs
+ * Moroccan Ronda — Tactile 3D Card & Animation System (v5.0)
+ * Custom geometric Moroccan zellige card backs, bold corner rank/suit badges,
+ * 3D paper thickness lip, organic table rotation, tap-lift selection & flight arcs.
  */
 
 /* =========== BASE CARD =========== */
@@ -9,100 +10,190 @@
   width: var(--card-w);
   height: var(--card-h);
   border-radius: var(--card-r);
-  background: #ffffff;
+  background: #fffdf8;
+  border: 2px solid #eadbc0;
   box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.45),
-    0 1px 2px rgba(0, 0, 0, 0.35);
+    0 3px 0 #d4c3a3,
+    0 8px 18px rgba(10, 42, 30, 0.30);
   user-select: none;
   cursor: default;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.22s ease, border-color 0.18s ease;
   transform-origin: center bottom;
   overflow: hidden;
   display: inline-block;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .ronda-card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: inherit;
+  border-radius: calc(var(--card-r) - 2px);
   display: block;
   pointer-events: none;
 }
 
-.ronda-card.card-back {
-  background: #0d1d3a;
-  border: 1.5px solid rgba(223, 176, 92, 0.55);
+/* Custom Moroccan Geometric Zellige + 8-Point Khatam Star Card Back */
+.ronda-card.card-back,
+.hero-card-back {
+  background-color: #fffbf0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232064e8'/%3E%3Cstop offset='55%25' stop-color='%23194ec2'/%3E%3Cstop offset='100%25' stop-color='%230d2d7a'/%3E%3C/linearGradient%3E%3Cpattern id='p' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Cpath d='M8 0L16 8L8 16L0 8Z' fill='none' stroke='%2356e4df' stroke-opacity='0.24' stroke-width='0.9'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='80' height='120' fill='%23fffbf0'/%3E%3Crect x='4' y='4' width='72' height='112' rx='6' fill='url(%23g)'/%3E%3Crect x='4' y='4' width='72' height='112' rx='6' fill='url(%23p)'/%3E%3Crect x='7' y='7' width='66' height='106' rx='4.5' fill='none' stroke='%23ffd34e' stroke-width='1.5'/%3E%3Ccircle cx='40' cy='60' r='20' fill='%2313b8b5' fill-opacity='0.30'/%3E%3Cg transform='translate(40 60)'%3E%3Crect x='-13' y='-13' width='26' height='26' rx='2.5' fill='%23ffd34e'/%3E%3Crect x='-13' y='-13' width='26' height='26' rx='2.5' transform='rotate(45)' fill='%23ffd34e'/%3E%3Ccircle r='10' fill='%230d2d7a'/%3E%3Ccircle r='6.5' fill='%2347f0e8'/%3E%3Ccircle r='2.8' fill='%23ffffff'/%3E%3C/g%3E%3Ccircle cx='40' cy='15' r='2.4' fill='%23ffd34e'/%3E%3Ccircle cx='40' cy='105' r='2.4' fill='%23ffd34e'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  border: 2px solid #fff8e8;
+  box-shadow:
+    0 2px 0 #b8c6de,
+    0 6px 14px rgba(10, 38, 60, 0.34);
 }
 
-/* =========== PLAYER HAND FAN =========== */
+.ronda-card.card-back .ronda-card-img {
+  display: none;
+}
+
+/* Bold Corner Rank + Suit Color Pill Badge */
+.card-rank-pill {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  border: 1.4px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--font-latin);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  z-index: 4;
+  pointer-events: none;
+  direction: ltr;
+}
+
+.card-rank-pill svg {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.suit-oros    { background: #d9820b; }
+.suit-copas   { background: #d92b44; }
+.suit-espadas { background: #1a5fd8; }
+.suit-bastos  { background: #138a50; }
+
+/* Tactical Action Micro-Tag at Bottom of Card (Darb / Missa / Capture) */
+.card-action-tag {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  padding: 2px 4px;
+  border-radius: 7px;
+  border: 1.2px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--font-ar);
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tag-capture { background: #168e56; }
+.tag-darb    { background: #e15b3e; }
+.tag-missa   { background: #e09518; }
+
+/* =========== PLAYER HAND FAN (BOTTOM) =========== */
 .my-hand {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 6px 16px 4px;
-  min-height: calc(var(--card-h) + 26px);
+  padding: 12px 12px 4px;
+  min-height: calc(var(--card-h) + 24px);
+  direction: ltr;
 }
 
 .my-hand .ronda-card {
-  margin: 0 -6px;
+  margin: 0 -3px;
 }
 
 /* Fan arch angles */
-.my-hand .ronda-card:nth-child(1):nth-last-child(4) { transform: rotate(-9deg) translateY(6px); }
-.my-hand .ronda-card:nth-child(2):nth-last-child(4) { transform: rotate(-3deg) translateY(-2px); }
-.my-hand .ronda-card:nth-child(3):nth-last-child(4) { transform: rotate(3deg) translateY(-2px); }
-.my-hand .ronda-card:nth-child(4):nth-last-child(4) { transform: rotate(9deg) translateY(6px); }
+.my-hand .ronda-card:nth-child(1):nth-last-child(4) { transform: rotate(-6deg) translateY(5px); }
+.my-hand .ronda-card:nth-child(2):nth-last-child(4) { transform: rotate(-2deg) translateY(0px); }
+.my-hand .ronda-card:nth-child(3):nth-last-child(4) { transform: rotate(2deg) translateY(0px); }
+.my-hand .ronda-card:nth-child(4):nth-last-child(4) { transform: rotate(6deg) translateY(5px); }
 
-.my-hand .ronda-card:nth-child(1):nth-last-child(3) { transform: rotate(-7deg) translateY(4px); }
-.my-hand .ronda-card:nth-child(2):nth-last-child(3) { transform: rotate(0deg) translateY(-3px); }
-.my-hand .ronda-card:nth-child(3):nth-last-child(3) { transform: rotate(7deg) translateY(4px); }
+.my-hand .ronda-card:nth-child(1):nth-last-child(3) { transform: rotate(-5deg) translateY(4px); }
+.my-hand .ronda-card:nth-child(2):nth-last-child(3) { transform: rotate(0deg) translateY(-2px); }
+.my-hand .ronda-card:nth-child(3):nth-last-child(3) { transform: rotate(5deg) translateY(4px); }
 
-.my-hand .ronda-card:nth-child(1):nth-last-child(2) { transform: rotate(-4deg); }
-.my-hand .ronda-card:nth-child(2):nth-last-child(2) { transform: rotate(4deg); }
+.my-hand .ronda-card:nth-child(1):nth-last-child(2) { transform: rotate(-3deg); }
+.my-hand .ronda-card:nth-child(2):nth-last-child(2) { transform: rotate(3deg); }
 
-/* Playable Card Affordance */
+/* Playable Card Hover & Tap-Select Lift */
 .ronda-card.is-playable {
   cursor: pointer;
 }
 
-.ronda-card.is-playable:hover {
-  transform: translateY(-26px) scale(1.12) rotate(0deg) !important;
+@media (hover: hover) {
+  .ronda-card.is-playable:hover {
+    transform: translateY(-16px) scale(1.06) rotate(0deg) !important;
+    border-color: var(--gold-bright);
+    box-shadow:
+      0 3px 0 #d4c3a3,
+      0 0 0 2.5px var(--gold-bright),
+      0 14px 26px rgba(10, 42, 30, 0.40),
+      0 0 20px rgba(255, 211, 78, 0.55) !important;
+    z-index: 80 !important;
+  }
+}
+
+.ronda-card.is-selected {
+  transform: translateY(-22px) scale(1.09) rotate(0deg) !important;
+  border-color: var(--gold-bright) !important;
   box-shadow:
-    0 20px 36px rgba(0, 0, 0, 0.6),
-    0 0 0 2.5px var(--gold-bright),
-    0 0 24px var(--gold-glow) !important;
-  z-index: 100 !important;
-  filter: brightness(1.04);
+    0 3px 0 #c99738,
+    0 0 0 3px var(--gold-bright),
+    0 18px 30px rgba(10, 42, 30, 0.42),
+    0 0 26px rgba(255, 211, 78, 0.72) !important;
+  z-index: 120 !important;
 }
 
-.ronda-card.is-playable:active {
-  transform: translateY(-12px) scale(1.04) rotate(0deg) !important;
-}
-
-/* Table Card Landing */
+/* Table Card Organic Rotation & Landing Pop */
 .table-cards .ronda-card {
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
-  animation: card-land 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  width: var(--table-card-w);
+  height: var(--table-card-h);
+  transform: rotate(var(--card-rot, 0deg)) translateY(var(--card-jitter, 0px));
+  box-shadow:
+    0 3px 0 #d4c3a3,
+    0 8px 18px rgba(8, 46, 28, 0.34);
+  animation: card-land 0.32s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
 }
 
 @keyframes card-land {
-  0%   { opacity: 0; transform: scale(0.75) translateY(-10px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0%   { opacity: 0; transform: scale(0.72) translateY(-14px) rotate(var(--card-rot, 0deg)); }
+  100% { opacity: 1; transform: scale(1) translateY(var(--card-jitter, 0px)) rotate(var(--card-rot, 0deg)); }
 }
 
-/* Capture Preview Highlight */
+/* Capture Preview Highlight on Center Table */
 .ronda-card.highlight-capture {
+  border-color: var(--gold-bright) !important;
   box-shadow:
     0 0 0 3px var(--gold-bright),
-    0 10px 28px rgba(223, 176, 92, 0.65) !important;
-  transform: translateY(-8px) scale(1.06) !important;
+    0 12px 26px rgba(255, 211, 78, 0.65),
+    0 6px 14px rgba(10, 42, 30, 0.35) !important;
+  transform: translateY(-9px) scale(1.08) rotate(0deg) !important;
   z-index: 40;
 }
 
-/* =========== CARD PLAY FLIGHT (1.4s) =========== */
+/* =========== SNAPPY PLAY-TO-CENTER CARD ARC =========== */
 .flight-wrap {
   position: absolute;
   top: 50%;
@@ -116,51 +207,51 @@
   justify-content: center;
 }
 
-.flight-south { animation: glide-s 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.flight-east  { animation: glide-e 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.flight-north { animation: glide-n 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.flight-west  { animation: glide-w 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.flight-south { animation: glide-s 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.flight-east  { animation: glide-e 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.flight-north { animation: glide-n 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.flight-west  { animation: glide-w 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes glide-s {
-  0%   { opacity: 0; transform: translate(-50%, 190px) scale(0.55) rotate(12deg); }
-  16%  { opacity: 1; }
-  55%  { transform: translate(-50%, -56px) scale(1.22) rotate(-3deg); filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65)); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  0%   { opacity: 0; transform: translate(-50%, 155px) scale(0.65) rotate(12deg); }
+  18%  { opacity: 1; }
+  55%  { transform: translate(-50%, -44px) scale(1.16) rotate(-3deg); filter: drop-shadow(0 16px 24px rgba(10, 42, 30, 0.45)); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(0.98) rotate(0); }
 }
 
 @keyframes glide-e {
-  0%   { opacity: 0; transform: translate(210px, -50%) scale(0.55) rotate(-12deg); }
-  16%  { opacity: 1; }
-  55%  { transform: translate(-32px, -56px) scale(1.22) rotate(4deg); filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65)); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  0%   { opacity: 0; transform: translate(160px, -50%) scale(0.65) rotate(-14deg); }
+  18%  { opacity: 1; }
+  55%  { transform: translate(-24px, -48px) scale(1.16) rotate(4deg); filter: drop-shadow(0 16px 24px rgba(10, 42, 30, 0.45)); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(0.98) rotate(0); }
 }
 
 @keyframes glide-n {
-  0%   { opacity: 0; transform: translate(-50%, -210px) scale(0.55) rotate(-10deg); }
-  16%  { opacity: 1; }
-  55%  { transform: translate(-50%, -44px) scale(1.22) rotate(3deg); filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65)); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  0%   { opacity: 0; transform: translate(-50%, -170px) scale(0.65) rotate(-10deg); }
+  18%  { opacity: 1; }
+  55%  { transform: translate(-50%, -36px) scale(1.16) rotate(3deg); filter: drop-shadow(0 16px 24px rgba(10, 42, 30, 0.45)); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(0.98) rotate(0); }
 }
 
 @keyframes glide-w {
-  0%   { opacity: 0; transform: translate(-210px, -50%) scale(0.55) rotate(12deg); }
-  16%  { opacity: 1; }
-  55%  { transform: translate(-60px, -56px) scale(1.22) rotate(-4deg); filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65)); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  0%   { opacity: 0; transform: translate(-175px, -50%) scale(0.65) rotate(14deg); }
+  18%  { opacity: 1; }
+  55%  { transform: translate(-58px, -48px) scale(1.16) rotate(-4deg); filter: drop-shadow(0 16px 24px rgba(10, 42, 30, 0.45)); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(0.98) rotate(0); }
 }
 
 .flight-badge {
-  background: rgba(15, 20, 29, 0.92);
-  color: var(--gold-bright);
+  background: linear-gradient(180deg, #ffe57f, #ffd34e);
+  color: #2b1903;
   font-family: var(--font-ar);
-  font-size: 12px;
-  font-weight: 800;
-  padding: 4px 13px;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 3px 12px;
   border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-  margin-bottom: 8px;
-  border: 1px solid var(--gold-border);
-  animation: badge-in 0.25s ease-out;
+  box-shadow: 0 3px 0 #ae6907, 0 6px 14px rgba(10, 42, 30, 0.35);
+  margin-bottom: 7px;
+  border: 1.6px solid #ffffff;
+  animation: badge-in 0.2s ease-out;
   white-space: nowrap;
 }
 
@@ -169,21 +260,36 @@
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* =========== DEALING ANIMATION (.85s per card transit) =========== */
+/* =========== DEALING ANIMATION =========== */
 .deal-card {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--card-w);
-  height: var(--card-h);
+  top: 22%;
+  left: 20%;
+  width: 44px;
+  height: 66px;
   pointer-events: none;
   z-index: 750;
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
   opacity: 0;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
 }
 
-.deal-to-south { transform: translate(-50%, 175px) scale(0.95) rotate(0deg)   !important; opacity: 1 !important; }
-.deal-to-east  { transform: translate(185px, -50%) scale(0.68) rotate(90deg)  !important; opacity: 1 !important; }
-.deal-to-north { transform: translate(-50%, -195px) scale(0.68) rotate(180deg)!important; opacity: 1 !important; }
-.deal-to-west  { transform: translate(-185px, -50%) scale(0.68) rotate(-90deg)!important; opacity: 1 !important; }
+.deal-to-south { transform: translate(70px, 195px) scale(1.05) rotate(0deg)   !important; opacity: 1 !important; }
+.deal-to-east  { transform: translate(215px, 60px) scale(0.75) rotate(75deg)  !important; opacity: 1 !important; }
+.deal-to-north { transform: translate(75px, -110px) scale(0.75) rotate(160deg)!important; opacity: 1 !important; }
+.deal-to-west  { transform: translate(-80px, 60px) scale(0.75) rotate(-75deg) !important; opacity: 1 !important; }
+
+@media (max-width: 460px) {
+  .card-rank-pill {
+    font-size: 9.5px;
+    padding: 1.5px 4px;
+    border-radius: 6px;
+  }
+  .card-rank-pill svg {
+    width: 8.5px;
+    height: 8.5px;
+  }
+  .card-action-tag {
+    font-size: 8.5px;
+    padding: 1.5px 3px;
+  }
+}

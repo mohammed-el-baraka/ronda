@@ -528,33 +528,46 @@ class SoloRondaGame {
     const isMyTurn = (this.currentTurn === 0 && !this.isMatchOver);
     this.client.setTurnHint(isMyTurn);
 
+    if (this.client.updateCompactHud) {
+      this.client.updateCompactHud({
+        myScore: this.scores[0],
+        oppScore: this.scores[1],
+        handNumber: this.handNumber || 1,
+        dealRound: this.handDealRound || 1,
+        dfo3Text,
+        deckCount: this.deck.length,
+        isMyTurn
+      });
+    }
+
+    const lastDroppedCard = (this.lastPlayedInfo && !this.lastPlayedInfo.captured)
+      ? this.lastPlayedInfo.card
+      : null;
+
     const handContainer = document.getElementById('my-hand-container');
     if (handContainer) {
-      handContainer.innerHTML = this.hands[0].map(c => this.client.renderCardHTML(c, isMyTurn)).join('');
-
-      handContainer.querySelectorAll('.ronda-card.is-playable').forEach(cardEl => {
-        const cardRank = parseInt(cardEl.dataset.rank, 10);
-        cardEl.addEventListener('click', () => {
-          this.client.clearCaptureHighlights();
-          this.playCard(0, cardEl.dataset.cardId);
-        });
-        cardEl.addEventListener('mouseenter', () => {
-          this.client.previewCaptures(cardRank, this.table);
-        });
-        cardEl.addEventListener('mouseleave', () => {
-          this.client.clearCaptureHighlights();
-        });
-      });
+      this.client.renderInteractiveHand(
+        handContainer,
+        this.hands[0],
+        this.table,
+        isMyTurn,
+        lastDroppedCard ? lastDroppedCard.rank : null,
+        (cardId) => this.playCard(0, cardId)
+      );
     }
 
     const tableContainer = document.getElementById('table-cards-grid');
     if (tableContainer) {
-      tableContainer.innerHTML = this.table.map(c => this.client.renderCardHTML(c, false)).join('');
+      this.client.renderTableCards(
+        tableContainer,
+        this.table,
+        isMyTurn && lastDroppedCard ? lastDroppedCard.id : null
+      );
     }
 
     const deckEl = document.getElementById('table-deck-count');
     if (deckEl) {
-      deckEl.textContent = `${this.deck.length} ورقة`;
+      deckEl.textContent = `${this.deck.length}`;
     }
   }
 }

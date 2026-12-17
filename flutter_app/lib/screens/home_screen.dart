@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../models/card_model.dart';
 import '../services/online_service.dart';
 import '../services/profile_service.dart';
+import '../models/card_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/chunky_widgets.dart';
 import '../widgets/playing_card.dart';
 import '../widgets/sheets.dart';
 import 'game_screen.dart';
@@ -43,7 +44,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!_navigatedToRoom && online.roomStatus == 'PLAYING') {
       _navigatedToRoom = true;
-      // Close matchmaking dialog if open
       Navigator.of(context).popUntil((route) => route.isFirst);
       Navigator.of(context)
           .push(
@@ -134,399 +134,454 @@ class _HomeScreenState extends State<HomeScreen> {
         final online = widget.onlineService;
 
         return Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // 1. Minimal Top Bar
-                      Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: AppColors.emerald,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.auto_awesome_mosaic_rounded,
-                              color: AppColors.goldBright,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'الروندا',
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w900,
-                                  height: 1.1,
-                                ),
-                              ),
-                              Text(
-                                'MOROCCAN RONDA',
-                                style: TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.2,
-                                  color: AppColors.inkMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
-                          // Online status pill
-                          InkWell(
-                            borderRadius: BorderRadius.circular(99),
-                            onTap: () => showServerSheet(
-                              context,
-                              widget.profileService,
-                              online,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          body: SkyBackdrop(
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // 1. Sunny Tabletop Brand Header
+                        Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
                               decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(color: AppColors.border),
+                                gradient: AppGradients.goldPill,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: Colors.white, width: 2),
+                                boxShadow: AppShadows.softLift(blur: 10, y: 4),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                              child: const Icon(
+                                Icons.auto_awesome_mosaic_rounded,
+                                color: Color(0xFF2B1903),
+                                size: 23,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: online.isConnected
-                                          ? AppColors.success
-                                          : AppColors.inkMuted,
+                                  Text(
+                                    'الروندا',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                      height: 1.05,
+                                      shadows: [
+                                        Shadow(
+                                          color: const Color(0xFF0A395B).withValues(alpha: 0.45),
+                                          offset: const Offset(0, 2.5),
+                                          blurRadius: 4,
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
-                                    online.isConnected ? '${online.onlinePlayers}' : 'أوفلاين',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.inkSoft,
+                                    'MOROCCAN RONDA',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2,
+                                      color: Colors.white.withValues(alpha: 0.90),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Simple 4-rule button
-                          IconButton(
-                            onPressed: () => showSimpleRulesSheet(context),
-                            tooltip: 'القواعد',
-                            style: IconButton.styleFrom(
-                              backgroundColor: AppColors.surface,
-                              side: const BorderSide(color: AppColors.border),
-                            ),
-                            icon: const Icon(Icons.help_outline_rounded, size: 20),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 22),
-
-                      // 2. Clean Hero Card Artwork
-                      SizedBox(
-                        height: 110,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Transform.translate(
-                              offset: const Offset(36, 8),
-                              child: Transform.rotate(
-                                angle: 0.22,
-                                child: const PlayingCardWidget(
-                                  card: RondaCard(id: 'espadas_1', suit: 'espadas', rank: 1),
-                                  width: 60,
-                                  height: 92,
-                                ),
+                            const SizedBox(width: 8),
+                            // Online status pill
+                            GestureDetector(
+                              onTap: () => showServerSheet(
+                                context,
+                                widget.profileService,
+                                online,
                               ),
-                            ),
-                            Transform.translate(
-                              offset: const Offset(-36, 8),
-                              child: Transform.rotate(
-                                angle: -0.22,
-                                child: const PlayingCardWidget(
-                                  card: RondaCard(id: 'copas_7', suit: 'copas', rank: 7),
-                                  width: 60,
-                                  height: 92,
-                                ),
-                              ),
-                            ),
-                            const PlayingCardWidget(
-                              card: RondaCard(id: 'oros_12', suit: 'oros', rank: 12),
-                              width: 64,
-                              height: 98,
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // 3. Compact Player Profile Chip (tap to edit)
-                      InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => showProfileSheet(context, widget.profileService),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                                 decoration: BoxDecoration(
-                                  color: AppColors.emeraldSoft,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  AvatarOption.iconFor(profile.avatar),
-                                  color: AppColors.emerald,
-                                  size: 22,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      profile.name,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(99),
+                                  border: Border.all(color: Colors.white, width: 1.6),
+                                  boxShadow: [
+                                    const BoxShadow(
+                                      color: AppColors.borderDepth,
+                                      offset: Offset(0, 3),
                                     ),
-                                    Text(
-                                      '${profile.rankTitle} · ${profile.wins} فوز',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.inkSoft,
-                                      ),
+                                    BoxShadow(
+                                      color: const Color(0xFF0A395B).withValues(alpha: 0.22),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
                                     ),
                                   ],
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  color: AppColors.goldSoft,
-                                  borderRadius: BorderRadius.circular(99),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
-                                      Icons.emoji_events_rounded,
-                                      size: 15,
-                                      color: AppColors.gold,
+                                    Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: online.isConnected
+                                            ? AppColors.success
+                                            : AppColors.inkMuted,
+                                      ),
                                     ),
-                                    const SizedBox(width: 4),
+                                    const SizedBox(width: 6),
                                     Text(
-                                      '${profile.trophies}',
+                                      online.isConnected ? '${online.onlinePlayers}' : 'أوفلاين',
                                       style: const TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w800,
-                                        color: AppColors.gold,
+                                        color: AppColors.ink,
                                       ),
                                     ),
                                   ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            ChunkyIconButton(
+                              icon: Icons.help_outline_rounded,
+                              tooltip: 'القواعد',
+                              size: 40,
+                              onPressed: () => showSimpleRulesSheet(context),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // 2. Hero Mini Tabletop Card Showcase
+                        SizedBox(
+                          height: 126,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // Stylized floating mini tabletop disc underneath cards
+                              Positioned(
+                                bottom: 4,
+                                child: Container(
+                                  width: 214,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    gradient: AppGradients.oasisFelt,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(color: AppColors.rimTop, width: 4),
+                                    boxShadow: [
+                                      const BoxShadow(
+                                        color: AppColors.rimDepth,
+                                        offset: Offset(0, 5),
+                                      ),
+                                      BoxShadow(
+                                        color: AppColors.rimShadow.withValues(alpha: 0.35),
+                                        blurRadius: 14,
+                                        offset: const Offset(0, 9),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Transform.translate(
+                                offset: const Offset(48, 4),
+                                child: Transform.rotate(
+                                  angle: 0.24,
+                                  child: const PlayingCardWidget(
+                                    faceDown: true,
+                                    width: 62,
+                                    height: 92,
+                                  ),
+                                ),
+                              ),
+                              Transform.translate(
+                                offset: const Offset(-48, 4),
+                                child: Transform.rotate(
+                                  angle: -0.24,
+                                  child: const PlayingCardWidget(
+                                    card: RondaCard(id: 'copas_7', suit: 'copas', rank: 7),
+                                    width: 62,
+                                    height: 92,
+                                  ),
+                                ),
+                              ),
+                              const Positioned(
+                                top: 2,
+                                child: PlayingCardWidget(
+                                  card: RondaCard(id: 'oros_12', suit: 'oros', rank: 12),
+                                  width: 68,
+                                  height: 100,
+                                  isHighlighted: true,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
-                      // 4. Primary Card: Solo Offline Play
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
+                        // 3. Tactile Player Profile Card (tap to edit avatar & name)
+                        GestureDetector(
+                          onTap: () => showProfileSheet(context, widget.profileService),
+                          child: ChunkySurface(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                            radius: 20,
+                            depth: 4,
+                            color: AppColors.bgCream,
+                            child: Row(
+                              children: [
+                                MoroccanAvatarBadge(
+                                  avatarKey: profile.avatar,
+                                  size: 44,
+                                  isAlly: true,
+                                  showNameTag: false,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        profile.name,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppColors.ink,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${profile.rankTitle} · ${profile.wins} فوز',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.inkSoft,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    gradient: AppGradients.goldPill,
+                                    borderRadius: BorderRadius.circular(99),
+                                    border: Border.all(color: Colors.white, width: 1.5),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.emoji_events_rounded,
+                                        size: 16,
+                                        color: Color(0xFF332004),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${profile.trophies}',
+                                        style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w900,
+                                          color: Color(0xFF332004),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 14),
+
+                        // 4. Primary Card: Solo Offline Tabletop Play
+                        ChunkySurface(
+                          padding: const EdgeInsets.all(18),
+                          radius: 24,
+                          depth: 5.5,
                           color: AppColors.emerald,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.emerald.withValues(alpha: 0.22),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(99),
-                                  ),
-                                  child: const Text(
-                                    'أوفلاين · فوري',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.goldBright,
+                          depthColor: AppColors.emeraldDepth,
+                          borderColor: const Color(0xFF5DE39C),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: 0.20),
+                                      borderRadius: BorderRadius.circular(99),
+                                      border: Border.all(
+                                        color: AppColors.goldBright.withValues(alpha: 0.5),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'أوفلاين · فوري',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.goldBright,
+                                      ),
                                     ),
                                   ),
+                                ],
+                              ),
+                              const SizedBox(height: 9),
+                              const Text(
+                                'لعب فردي ضد البوتات',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'لعب فردي ضد البوتات',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'ماتش سريع 2 ضد 2 حتى 41 نقطة — بلا أنترنت وبقواعد مبسّطة.',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.white.withValues(alpha: 0.78),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            ElevatedButton(
-                              onPressed: _startSolo,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.goldBright,
-                                foregroundColor: const Color(0xFF1A1408),
-                              ),
-                              child: const Text('ابدأ اللعب الآن'),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      // 5. Online Random Matchmaking (Clash Royale style)
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'لعب أونلاين عشوائي',
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'ماتش سريع 2 ضد 2 حتى 41 نقطة — بلا أنترنت وبقواعد مبسّطة.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white.withValues(alpha: 0.88),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.goldSoft,
-                                    borderRadius: BorderRadius.circular(99),
-                                  ),
-                                  child: const Text(
-                                    '+30 كأس',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.gold,
+                              ),
+                              const SizedBox(height: 14),
+                              ChunkyButton(
+                                label: 'ابدأ اللعب الآن',
+                                icon: Icons.play_arrow_rounded,
+                                style: ChunkyButtonStyle.gold,
+                                onPressed: _startSolo,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 13),
+
+                        // 5. Online Random Matchmaking
+                        ChunkySurface(
+                          padding: const EdgeInsets.all(17),
+                          radius: 22,
+                          depth: 4.5,
+                          color: AppColors.bgCream,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  const Expanded(
+                                    child: Text(
+                                      'لعب أونلاين عشوائي',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 17.5,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.ink,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'تلاقى مع لاعبين عشوائيين عبر الأنترنت واجمع الكؤوس.',
-                              style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
-                            ),
-                            const SizedBox(height: 14),
-                            ElevatedButton.icon(
-                              onPressed: _startQuickMatch,
-                              icon: const Icon(Icons.public_rounded, size: 19),
-                              label: const Text('ابحث عن ماتش أونلاين'),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      // 6. Play With Friends (Create / Join Private Room)
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const Text(
-                              'طابلة مع صحابك',
-                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-                            ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'افتح طابلة برمز وشاركو مع صحابك ف أي مدينة.',
-                              style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    onPressed: _createPrivateRoom,
-                                    icon: const Icon(Icons.add_rounded, size: 19),
-                                    label: const Text('إنشاء طابلة'),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.goldSoft,
+                                      borderRadius: BorderRadius.circular(99),
+                                      border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+                                    ),
+                                    child: const Text(
+                                      '+30 كأس',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.goldDepth,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    onPressed: _openJoinRoom,
-                                    icon: const Icon(Icons.key_rounded, size: 18),
-                                    label: const Text('دخول برمز'),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              const Text(
+                                'تلاقى مع لاعبين عشوائيين عبر الأنترنت واجمع الكؤوس.',
+                                style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft, fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 13),
+                              ChunkyButton(
+                                label: 'ابحث عن ماتش أونلاين',
+                                icon: Icons.public_rounded,
+                                style: ChunkyButtonStyle.azure,
+                                height: 48,
+                                onPressed: _startQuickMatch,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+
+                        const SizedBox(height: 13),
+
+                        // 6. Play With Friends (Create / Join Private Room)
+                        ChunkySurface(
+                          padding: const EdgeInsets.all(17),
+                          radius: 22,
+                          depth: 4.5,
+                          color: AppColors.bgCream,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Text(
+                                'طابلة مع صحابك',
+                                style: TextStyle(
+                                  fontSize: 17.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'افتح طابلة برمز وشاركو مع صحابك ف أي مدينة.',
+                                style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft, fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 13),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ChunkyButton(
+                                      label: 'إنشاء طابلة',
+                                      icon: Icons.add_rounded,
+                                      style: ChunkyButtonStyle.emerald,
+                                      height: 46,
+                                      fontSize: 14,
+                                      onPressed: _createPrivateRoom,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: ChunkyButton(
+                                      label: 'دخول برمز',
+                                      icon: Icons.key_rounded,
+                                      style: ChunkyButtonStyle.cream,
+                                      height: 46,
+                                      fontSize: 14,
+                                      onPressed: _openJoinRoom,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -549,25 +604,31 @@ class _MatchmakingDialog extends StatelessWidget {
       builder: (context, _) {
         final found = onlineService.mmPlayersFound;
         return Dialog(
-          backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+          backgroundColor: Colors.transparent,
+          child: ChunkySurface(
+            padding: const EdgeInsets.all(22),
+            radius: 26,
+            depth: 6,
+            color: AppColors.bgCream,
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3.5,
-                    color: AppColors.emerald,
+                const Center(
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 4,
+                      color: AppColors.emerald,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 const Text(
                   'جاري البحث عن لاعبين...',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.ink),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -575,21 +636,25 @@ class _MatchmakingDialog extends StatelessWidget {
                   children: List.generate(4, (i) {
                     final filled = i < found;
                     return Container(
-                      width: 38,
-                      height: 38,
+                      width: 40,
+                      height: 40,
                       margin: const EdgeInsets.symmetric(horizontal: 5),
                       decoration: BoxDecoration(
-                        color: filled ? AppColors.emerald : AppColors.bgCream,
-                        borderRadius: BorderRadius.circular(11),
+                        gradient: filled
+                            ? const LinearGradient(colors: [AppColors.emeraldLight, AppColors.emerald])
+                            : null,
+                        color: filled ? null : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: filled ? AppColors.emerald : AppColors.border,
+                          color: filled ? AppColors.emeraldDepth : AppColors.borderDepth,
+                          width: 1.6,
                         ),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         '${i + 1}',
                         style: TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w900,
                           color: filled ? Colors.white : AppColors.inkMuted,
                         ),
                       ),
@@ -599,20 +664,25 @@ class _MatchmakingDialog extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   '$found / 4 لاعبين · ${onlineService.mmElapsedSec} ثانية',
-                  style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
                 ),
-                const SizedBox(height: 18),
-                ElevatedButton(
+                const SizedBox(height: 16),
+                ChunkyButton(
+                  label: 'لعب دابا (كمّل بالبوتات)',
+                  style: ChunkyButtonStyle.gold,
+                  height: 46,
                   onPressed: () => onlineService.fillMatchmakingWithBots(),
-                  child: const Text('لعب دابا (كمّل بالبوتات)'),
                 ),
                 const SizedBox(height: 8),
-                TextButton(
+                ChunkyButton(
+                  label: 'إلغاء البحث',
+                  style: ChunkyButtonStyle.cream,
+                  height: 44,
                   onPressed: () {
                     onlineService.cancelQuickMatch();
                     Navigator.pop(context);
                   },
-                  child: const Text('إلغاء البحث'),
                 ),
               ],
             ),

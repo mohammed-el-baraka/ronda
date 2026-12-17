@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>الروندا المغربية — Moroccan Ronda</title>
   <meta name="description" content="لعبة الروندا المغربية الأصلية أونلاين ضد لاعبين عشوائيين أو مع صحابك بالعواد والحجرات">
-  <meta name="theme-color" content="#0b0e13">
+  <meta name="theme-color" content="#1d8ef8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,20 +13,33 @@
   <link rel="icon" type="image/png" href="images/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=4.0.0">
-  <link rel="stylesheet" href="css/cards.css?v=4.0.0">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=5.0.0">
+  <link rel="stylesheet" href="css/cards.css?v=5.0.0">
 </head>
 <body>
+  <!-- SUNNY MEDITERRANEAN SKY ATMOSPHERE -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-sun-rays"></div>
+    <div class="sky-cloud cloud-1"></div>
+    <div class="sky-cloud cloud-2"></div>
+    <div class="sky-cloud cloud-3"></div>
+    <div class="sky-cloud cloud-4"></div>
+    <div class="sky-star star-1"></div>
+    <div class="sky-star star-2"></div>
+    <div class="sky-star star-3"></div>
+  </div>
+
   <div id="app">
 
-    <!-- TOP NAVIGATION BAR -->
+    <!-- TOP NAVIGATION BAR (Hidden cleanly during active game table for minimal HUD) -->
     <header class="topbar">
       <div class="topbar-brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2.1"/>
+            <rect x="6" y="6" width="12" height="12" rx="2" transform="rotate(45 12 12)" stroke="currentColor" stroke-width="2.1"/>
+            <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
           </svg>
         </div>
         <div class="brand-titles">
@@ -37,7 +50,7 @@
 
       <nav class="topbar-actions" aria-label="إعدادات اللعبة">
         <button id="btn-open-leaderboard" class="nav-btn nav-btn-trophy" type="button" title="الترتيب والكؤوس">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
           </svg>
           <span id="topbar-trophies" class="trophy-num">0</span>
@@ -49,7 +62,7 @@
         </button>
 
         <button id="btn-open-rules" class="nav-btn" type="button" title="القواعد">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
           </svg>
@@ -57,7 +70,7 @@
         </button>
 
         <button id="btn-toggle-audio" class="nav-btn active" type="button" title="الصوت">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
@@ -66,14 +79,14 @@
         </button>
 
         <button id="btn-toggle-chat" class="nav-btn" type="button" title="الدردشة">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
           <span class="nav-label">الدردشة</span>
         </button>
 
         <button id="btn-quit-game" class="nav-btn nav-btn-danger" type="button" style="display:none;" title="خروج">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <polyline points="16 17 21 12 16 7"/>
             <line x1="21" y1="12" x2="9" y2="12"/>
@@ -85,12 +98,15 @@
 
     <!-- 1. HOME / LOBBY VIEW -->
     <main id="lobby-view" class="lobby">
-      <!-- Hero -->
+      <!-- Hero Showcase with Mini 3D Oasis Tabletop Disc -->
       <section class="lobby-hero">
-        <div class="hero-cards-fan" aria-hidden="true">
-          <img src="images/cards/espadas_1.png" alt="" class="hero-card hc-1">
-          <img src="images/cards/oros_12.png" alt="" class="hero-card hc-2">
-          <img src="images/cards/copas_7.png" alt="" class="hero-card hc-3">
+        <div class="hero-table-stage" aria-hidden="true">
+          <div class="hero-mini-disc"></div>
+          <div class="hero-cards-fan">
+            <img src="images/cards/copas_7.png" alt="" class="hero-card hc-3">
+            <img src="images/cards/oros_12.png" alt="" class="hero-card hc-2">
+            <div class="hero-card hc-1 hero-card-back"></div>
+          </div>
         </div>
         <div class="hero-copy">
           <span class="hero-kicker">أونلاين عالمي · ساحات الكؤوس · 41 نقطة</span>
@@ -100,33 +116,21 @@
       </section>
 
       <!-- Unified Player Profile + Arena Strip -->
-      <section class="profile-strip" aria-label="ملف اللاعب">
+      <section class="profile-strip chunky-panel" aria-label="ملف اللاعب">
         <div class="profile-field">
           <label for="player-name-input" class="field-label">اسم اللاعب</label>
           <input type="text" id="player-name-input" class="input-field" value="الرايس" maxlength="16" placeholder="اكتب سميتك...">
         </div>
 
         <div class="profile-avatars">
-          <span class="field-label">الرمز</span>
+          <span class="field-label">الرمز المغربي</span>
           <div class="avatar-row" role="radiogroup" aria-label="اختيار الرمز">
-            <button type="button" class="av-pick selected" data-avatar="tarboosh" title="الرايس" aria-label="الرايس">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 18h18M5 18l2-10 5 4 5-4 2 10"/></svg>
-            </button>
-            <button type="button" class="av-pick" data-avatar="fez" title="النجمة" aria-label="النجمة">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l2.6 6.4L21 9.3l-5 4.4 1.5 6.5L12 16.8l-5.5 3.4L8 13.7 3 9.3l6.4-.9L12 2z"/></svg>
-            </button>
-            <button type="button" class="av-pick" data-avatar="djellaba" title="الدرع" aria-label="الدرع">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>
-            </button>
-            <button type="button" class="av-pick" data-avatar="tea" title="أتاي" aria-label="أتاي">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3"/></svg>
-            </button>
-            <button type="button" class="av-pick" data-avatar="sheikh" title="الشيخ" aria-label="الشيخ">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/></svg>
-            </button>
-            <button type="button" class="av-pick" data-avatar="mustache" title="الهلال" aria-label="الهلال">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
-            </button>
+            <button type="button" class="av-pick selected" data-avatar="tarboosh" title="الرايس" aria-label="الرايس"></button>
+            <button type="button" class="av-pick" data-avatar="fez" title="النجمة" aria-label="النجمة"></button>
+            <button type="button" class="av-pick" data-avatar="djellaba" title="المعلم" aria-label="المعلم"></button>
+            <button type="button" class="av-pick" data-avatar="tea" title="أتاي" aria-label="أتاي"></button>
+            <button type="button" class="av-pick" data-avatar="sheikh" title="الشيخ" aria-label="الشيخ"></button>
+            <button type="button" class="av-pick" data-avatar="mustache" title="الهلال" aria-label="الهلال"></button>
           </div>
         </div>
 
@@ -145,8 +149,8 @@
         </button>
       </section>
 
-      <!-- FEATURED: Online Ranked Quick Match (Clash Royale style) -->
-      <section class="online-banner" aria-label="اللعب أونلاين عشوائي">
+      <!-- FEATURED: Solo & Online Mode Cards -->
+      <section class="online-banner chunky-panel-emerald" aria-label="اللعب أونلاين عشوائي">
         <div class="online-banner-info">
           <div class="online-banner-badges">
             <span class="mode-badge badge-emerald">
@@ -161,36 +165,36 @@
 
         <div class="online-banner-cta">
           <button id="btn-quick-match" class="btn-primary btn-gold btn-lg" type="button">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <polygon points="10 8 16 12 10 16 10 8"/>
             </svg>
             <span>ابحث عن ماتش أونلاين</span>
           </button>
-          <button id="btn-open-leaderboard-inline" class="btn-secondary btn-sm" type="button">
+          <button id="btn-open-leaderboard-inline" class="btn-secondary btn-sm btn-on-emerald" type="button">
             <span>الترتيب العالمي والساحات</span>
           </button>
         </div>
       </section>
 
-      <!-- Two Secondary Balanced Mode Cards -->
+      <!-- Two Balanced Mode Cards -->
       <section class="lobby-grid" aria-label="أوضاع أخرى">
         <!-- Card 1: Solo Offline Mode -->
-        <article class="mode-card mode-solo">
+        <article class="mode-card mode-solo chunky-panel">
           <div class="mode-card-head">
             <span class="mode-badge badge-gold">أوفلاين · بدون أنترنت</span>
             <h2>لعب فردي ضد البوتات</h2>
             <p>تدرّب في أي وقت بلا أنترنت ضد 3 بوتات حريفية بقوانين الروندا الكاملة (4-3-3، الروندا والترينغا، والقاعة بالشيخ).</p>
           </div>
 
-          <button id="btn-start-solo" class="btn-secondary btn-full" type="button">
+          <button id="btn-start-solo" class="btn-primary btn-emerald btn-full" type="button">
             <span>ابدأ اللعب الفردي</span>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
         </article>
 
         <!-- Card 2: Private Room (Online OR LAN Wi-Fi) -->
-        <article class="mode-card mode-lan">
+        <article class="mode-card mode-lan chunky-panel">
           <div class="mode-card-head">
             <span class="mode-badge badge-blue">أونلاين أو واي فاي · مع صحابك</span>
             <h2>طابلة خاصة برمز</h2>
@@ -228,7 +232,7 @@
       </section>
 
       <!-- Clean Rules Quick Strip -->
-      <footer class="lobby-footer">
+      <footer class="lobby-footer chunky-panel">
         <div class="quick-fact">
           <strong>تفريقة 4·3·3</strong>
           <span>40 ورقة كاملة</span>
@@ -244,7 +248,7 @@
           <span>نظام الكؤوس والترتيب</span>
         </div>
         <a id="btn-download-apk" class="apk-download-pill" href="https://github.com/mohammed-el-baraka/ronda/releases/latest/download/moroccan-ronda.apk" target="_blank" rel="noopener">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>تحميل تطبيق Android (APK)</span>
         </a>
       </footer>
@@ -252,7 +256,7 @@
 
     <!-- 2. ROOM WAITING LOBBY VIEW -->
     <main id="room-lobby-view" class="room-lobby" style="display:none;">
-      <div class="room-card">
+      <div class="room-card chunky-panel">
         <div class="room-header">
           <div class="room-code-block">
             <span class="field-label">رمز الطابلة</span>
@@ -269,18 +273,46 @@
         </div>
 
         <div class="teams-legend">
-          <span class="legend-chip legend-gold">فرقة 1 (الذهبي) — جنوب وشمال</span>
-          <span class="legend-chip legend-blue">فرقة 2 (الأزرق) — شرق وغرب</span>
+          <span class="legend-chip legend-gold">فرقة 1 (فرقتك) — جنوب وشمال</span>
+          <span class="legend-chip legend-blue">فرقة 2 (الخصم) — شرق وغرب</span>
         </div>
 
         <div class="seats-grid" id="lobby-seats-container"></div>
       </div>
     </main>
 
-    <!-- 3. GAME TABLE VIEW -->
+    <!-- 3. GAME TABLE VIEW (VIBRANT 3D FLOATING CIRCULAR ISLAND + MINIMAL HUD) -->
     <main id="game-view" class="game-screen" style="display:none;">
-      <!-- Score HUD -->
-      <div class="score-bar">
+      <!-- Minimal Floating Top HUD: Top-Left Timer/Round Pill + Top-Right Compact Score Pill -->
+      <div class="table-hud-top" dir="ltr">
+        <div class="hud-pill hud-timer-pill" title="الوقت والجولة">
+          <span class="hud-clock-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/>
+            </svg>
+          </span>
+          <span id="hud-round-clock" class="hud-clock-text">00:00</span>
+          <span class="hud-pill-sep"></span>
+          <span id="hud-round-label" class="hud-round-text" dir="rtl">يد 1 · 1/3</span>
+        </div>
+
+        <button type="button" id="hud-score-pill-btn" class="hud-pill hud-score-pill" dir="rtl" title="تفاصيل النقاط">
+          <span class="hud-team-tag">
+            <span class="hud-team-dot dot-my"></span>
+            <span class="hud-team-name">فرقتك</span>
+            <strong id="hud-my-score" class="hud-team-val val-my">0</strong>
+          </span>
+          <span class="hud-pill-sep"></span>
+          <span class="hud-team-tag">
+            <span class="hud-team-dot dot-opp"></span>
+            <span class="hud-team-name">الخصم</span>
+            <strong id="hud-opp-score" class="hud-team-val val-opp">0</strong>
+          </span>
+        </button>
+      </div>
+
+      <!-- Hidden/Detail Score Bar Preserved for Settings Sheet Inspection -->
+      <div class="score-bar-legacy" aria-hidden="true">
         <div id="team0-score-tray" class="score-pod t-gold"></div>
         <div class="info-center">
           <span id="dfo3-badge-display" class="info-badge">الدفوع 1 · الهدف 20</span>
@@ -289,45 +321,111 @@
         <div id="team1-score-tray" class="score-pod t-blue"></div>
       </div>
 
-      <!-- Felt Arena -->
-      <div class="arena">
-        <div class="arena-watermark" aria-hidden="true"></div>
-
+      <!-- Floating Circular Tabletop Island Stage -->
+      <div id="game-arena" class="arena" dir="ltr">
+        <!-- North Partner Seat (12 o'clock) -->
         <div id="seat-north" class="seat-n"></div>
-        <div id="seat-west" class="seat-w"></div>
 
-        <div class="center-zone">
-          <div id="table-cards-grid" class="table-cards"></div>
+        <!-- Circular 3D Floating Island Disc -->
+        <div class="tabletop-island">
+          <div class="island-rim-studs" aria-hidden="true"></div>
+          <div class="island-felt">
+            <div class="arena-watermark" aria-hidden="true"></div>
 
-          <div class="deck-stack" title="الأوراق المتبقية">
-            <div class="deck-pile-visual">
-              <div class="ronda-card card-back deck-card-layer">
-                <img src="images/cards/card_back.png" class="ronda-card-img" alt="Deck">
-              </div>
+            <!-- 3D Curved Directional Turn Arrows (Counter-Clockwise: Bottom -> Right -> Top -> Left) -->
+            <div class="turn-arrows-ring" aria-hidden="true">
+              <svg class="turn-arrows-svg" viewBox="0 0 260 260" fill="none">
+                <defs>
+                  <linearGradient id="arrowCyan" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#b8fff8"/>
+                    <stop offset="100%" stop-color="#3cded1"/>
+                  </linearGradient>
+                  <linearGradient id="arrowGold" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff49c"/>
+                    <stop offset="100%" stop-color="#ffb703"/>
+                  </linearGradient>
+                </defs>
+                <!-- Extruded 3D Shadow Layer -->
+                <g class="arrows-extrude" transform="translate(0, 5)">
+                  <path d="M 150 28 A 104 104 0 0 0 42 104" stroke-width="11" stroke-linecap="round"/>
+                  <polygon points="35,123 26,95 56,101"/>
+                  <path d="M 110 232 A 104 104 0 0 0 218 156" stroke-width="11" stroke-linecap="round"/>
+                  <polygon points="225,137 234,165 204,159"/>
+                </g>
+                <!-- Main Glossy Curved Arrow Layer -->
+                <g class="arrows-main">
+                  <path d="M 150 28 A 104 104 0 0 0 42 104" stroke-width="11" stroke-linecap="round"/>
+                  <polygon points="35,123 26,95 56,101"/>
+                  <path d="M 110 232 A 104 104 0 0 0 218 156" stroke-width="11" stroke-linecap="round"/>
+                  <polygon points="225,137 234,165 204,159"/>
+                </g>
+                <!-- Crisp Specular Gloss Highlight -->
+                <g class="arrows-gloss" transform="translate(0, -1.2)">
+                  <path d="M 145 29 A 103 103 0 0 0 47 98" stroke="rgba(255,255,255,0.68)" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M 115 231 A 103 103 0 0 0 213 162" stroke="rgba(255,255,255,0.68)" stroke-width="3" stroke-linecap="round"/>
+                </g>
+              </svg>
             </div>
-            <span id="table-deck-count" class="deck-count">24 ورقة</span>
+
+            <!-- Upper-Left Thick 3D Draw Deck Stack + Floating Glowing Golden Amber Beacon -->
+            <div id="table-deck-stack" class="deck-stack" title="الأوراق المتبقية">
+              <div id="deck-beacon" class="deck-beacon" aria-hidden="true">
+                <svg viewBox="0 0 36 40" fill="none">
+                  <defs>
+                    <linearGradient id="gemGold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#fff9be"/>
+                      <stop offset="48%" stop-color="#ffd24c"/>
+                      <stop offset="100%" stop-color="#e0890c"/>
+                    </linearGradient>
+                  </defs>
+                  <polygon points="18,2 32,20 18,38 4,20" fill="url(#gemGold)" stroke="#ffffff" stroke-width="2"/>
+                  <polygon points="18,4 18,20 6,20" fill="rgba(255,255,255,0.58)"/>
+                  <polygon points="18,20 30,20 18,36" fill="rgba(176,94,4,0.35)"/>
+                </svg>
+              </div>
+              <div class="deck-pile-visual">
+                <div class="ronda-card card-back deck-card-layer"></div>
+              </div>
+              <span id="table-deck-count" class="deck-count" dir="rtl">24</span>
+            </div>
+
+            <!-- Center Play Zone (Organic Rotated Table Cards) -->
+            <div class="center-zone">
+              <div id="table-cards-grid" class="table-cards"></div>
+              <div id="flying-cards-container"></div>
+            </div>
           </div>
 
-          <div id="announcement-banner" class="announce" role="status" aria-live="polite">
-            <div id="announcement-title" class="announce-title"></div>
-            <div id="announcement-subtitle" class="announce-sub"></div>
-          </div>
-
-          <div id="flying-cards-container"></div>
+          <!-- Left Opponent Seat (9 o'clock) & Right Opponent Seat (3 o'clock) -->
+          <div id="seat-west" class="seat-w"></div>
+          <div id="seat-east" class="seat-e"></div>
         </div>
 
-        <div id="seat-east" class="seat-e"></div>
+        <!-- Floating Event Announcement Banner (Ronda / Tringa / Missa / Darb) -->
+        <div id="announcement-banner" class="announce" dir="rtl" role="status" aria-live="polite">
+          <div id="announcement-title" class="announce-title"></div>
+          <div id="announcement-subtitle" class="announce-sub"></div>
+        </div>
 
+        <!-- South Current Player Seat & Tactile Hand (6 o'clock) -->
         <div id="seat-south" class="seat-s">
-          <div class="south-meta">
+          <div class="south-meta" dir="rtl">
             <div class="player-tag-container"></div>
             <span id="turn-hint-pill" class="turn-hint" style="display:none;">دورك — اختار ورقة</span>
           </div>
           <div id="my-hand-container" class="my-hand"></div>
         </div>
 
-        <!-- Floating Emote Controls (Clash Royale-style quick reactions) -->
-        <div class="emote-dock">
+        <!-- Minimal Bottom-Left Settings Gear Button -->
+        <button type="button" id="btn-table-settings" class="chunky-fab settings-fab" title="إعدادات الطابلة" aria-label="إعدادات الطابلة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <!-- Minimal Bottom-Right Quick Emote Dock -->
+        <div class="emote-dock" dir="rtl">
           <div id="emote-tray" class="emote-tray">
             <button type="button" class="emote-chip" data-emote="ronda" data-text="روندا!">روندا!</button>
             <button type="button" class="emote-chip" data-emote="khlis" data-text="خلاص!">خلاص!</button>
@@ -336,8 +434,8 @@
             <button type="button" class="emote-chip" data-emote="gg" data-text="لعب نقي GG">GG</button>
             <button type="button" class="emote-chip" data-emote="haha" data-text="هاهاها!">هاها!</button>
           </div>
-          <button type="button" id="btn-emote-toggle" class="emote-fab" title="تفاعلات سريعة" aria-label="تفاعلات سريعة">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" id="btn-emote-toggle" class="chunky-fab emote-fab" title="تفاعلات سريعة" aria-label="تفاعلات سريعة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
               <line x1="9" y1="9" x2="9.01" y2="9"/>
@@ -347,6 +445,26 @@
         </div>
       </div>
     </main>
+
+    <!-- IN-GAME SETTINGS & SCORE DETAILS MODAL (Opened from bottom-left gear button) -->
+    <div id="table-settings-modal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="table-settings-title">
+      <div class="modal-box modal-sm">
+        <div class="modal-head">
+          <h2 id="table-settings-title">إعدادات الطابلة</h2>
+          <button type="button" class="modal-close" onclick="document.getElementById('table-settings-modal').classList.remove('open')" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="settings-score-details" class="settings-score-grid"></div>
+        <div id="settings-round-meta" class="settings-round-meta"></div>
+        <div class="settings-actions">
+          <button id="btn-settings-audio" class="btn-secondary btn-full" type="button">الصوت: مفعّل</button>
+          <button id="btn-settings-chat" class="btn-secondary btn-full" type="button">فتح الدردشة السريعة</button>
+          <button id="btn-settings-rules" class="btn-primary btn-gold btn-full" type="button">قواعد الروندا</button>
+          <button id="btn-settings-leave" class="btn-primary btn-danger btn-full" type="button">مغادرة الطابلة</button>
+        </div>
+      </div>
+    </div>
 
     <!-- MATCHMAKING RADAR MODAL -->
     <div id="matchmaking-modal" class="modal-bg" role="dialog" aria-modal="true">
@@ -544,11 +662,11 @@
   </div>
 
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-  <script src="js/onlineConfig.js?v=4.0.0"></script>
-  <script src="js/audio.js?v=4.0.0"></script>
-  <script src="js/rulesModal.js?v=4.0.0"></script>
-  <script src="js/lanHelper.js?v=4.0.0"></script>
-  <script src="js/soloGame.js?v=4.0.0"></script>
-  <script src="js/rondaClient.js?v=4.0.0"></script>
+  <script src="js/onlineConfig.js?v=5.0.0"></script>
+  <script src="js/audio.js?v=5.0.0"></script>
+  <script src="js/rulesModal.js?v=5.0.0"></script>
+  <script src="js/lanHelper.js?v=5.0.0"></script>
+  <script src="js/soloGame.js?v=5.0.0"></script>
+  <script src="js/rondaClient.js?v=5.0.0"></script>
 </body>
 </html>
